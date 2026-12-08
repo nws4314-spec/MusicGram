@@ -4,46 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>MusicGram Player</title>
-    <!-- Подключаем библиотеку для извлечения цвета из обложки -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        /* --- СТИЛИ --- */
         :root {
-            --bg-color: #f2f2f7;
-            --text-color: #000;
-            --sub-text: #8e8e93;
-            --blue-accent: #007aff;
-            --wheel-bg: linear-gradient(135deg, #e6e6e6, #ffffff, #d4d4d4);
+            --text-color: #ffffff;
+            --sub-text: rgba(255, 255, 255, 0.6);
+            --accent: #ffffff;
+            --bg-fallback: #1c1c1e;
         }
 
-        /* Убираем синюю подсветку при тапе на мобильных */
         * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             -webkit-tap-highlight-color: transparent;
             outline: none;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         body {
-            margin: 0;
-            padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
+            background-color: var(--bg-fallback);
             color: var(--text-color);
             display: flex;
             flex-direction: column;
             height: 100vh;
             overflow: hidden;
-            user-select: none;
-            -webkit-user-select: none;
-            transition: background-color 0.6s ease; /* Плавная смена фона */
         }
 
-        /* Вкладки */
+        /* --- РАЗМЫТЫЙ ФОН --- */
+        #bg-blur {
+            position: fixed;
+            top: -50px;
+            left: -50px;
+            width: calc(100% + 100px);
+            height: calc(100% + 100px);
+            background-size: cover;
+            background-position: center;
+            filter: blur(40px) brightness(0.4);
+            z-index: -1;
+            transition: background-image 0.5s ease;
+        }
+
+        /* --- ВКЛАДКИ --- */
         .tabs {
             display: flex;
-            background: #fff;
-            border-bottom: 1px solid #ccc;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
             z-index: 10;
         }
         .tab {
@@ -51,146 +61,137 @@
             text-align: center;
             padding: 15px 0;
             font-weight: 600;
+            font-size: 0.95rem;
             color: var(--sub-text);
             cursor: pointer;
             transition: color 0.2s;
         }
-        .tab.active {
-            color: var(--blue-accent);
-            border-bottom: 2px solid var(--blue-accent);
-        }
+        .tab.active { color: var(--accent); }
 
-        /* Контейнеры экранов */
+        /* --- ЭКРАНЫ --- */
         .screen {
             display: none;
             flex: 1;
             flex-direction: column;
             overflow: hidden;
         }
-        .screen.active {
-            display: flex;
-        }
+        .screen.active { display: flex; }
 
-        /* --- ЭКРАН ПЛЕЕРА --- */
+        /* --- ПЛЕЕР (APPLE MUSIC STYLE) --- */
         .player-view {
             flex: 1;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             padding: 20px;
+            justify-content: center;
         }
 
-        .track-display-wrapper {
+        .swipe-area {
             flex: 1;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            overflow: hidden;
+            align-items: center;
             position: relative;
-            perspective: 1000px;
+            touch-action: pan-y;
         }
 
-        /* Анимация перелистывания */
-        .slide-anim-left { animation: slideOutLeft 0.3s forwards; }
-        .slide-anim-right { animation: slideInRight 0.3s forwards; }
-        
-        @keyframes slideOutLeft {
-            0% { transform: translateX(0); opacity: 1; }
-            100% { transform: translateX(-100%); opacity: 0; }
-        }
-        @keyframes slideInRight {
-            0% { transform: translateX(100%); opacity: 0; }
-            100% { transform: translateX(0); opacity: 1; }
+        /* Анимации свайпа */
+        .swipe-up-out { animation: swipeUpOut 0.3s forwards; }
+        .swipe-up-in { animation: swipeUpIn 0.3s forwards; }
+        .swipe-down-out { animation: swipeDownOut 0.3s forwards; }
+        .swipe-down-in { animation: swipeDownIn 0.3s forwards; }
+
+        @keyframes swipeUpOut { 100% { transform: translateY(-100px); opacity: 0; } }
+        @keyframes swipeUpIn { 0% { transform: translateY(100px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+        @keyframes swipeDownOut { 100% { transform: translateY(100px); opacity: 0; } }
+        @keyframes swipeDownIn { 0% { transform: translateY(-100px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+
+        .album-info-header {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--sub-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            height: 16px;
         }
 
-        .track-main {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            background: #fff;
-            padding: 15px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            border: 1px solid #e5e5ea;
-        }
-
-        /* 3D Обложка */
-        .album-art {
-            width: 120px;
-            height: 120px;
-            flex-shrink: 0;
-            border-radius: 6px;
-            background: #333;
-            box-shadow: 
-                inset 0 0 0 1px rgba(255,255,255,0.2),
-                3px 4px 10px rgba(0,0,0,0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .big-art {
+            width: 85vw;
+            height: 85vw;
+            max-width: 350px;
+            max-height: 350px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             overflow: hidden;
+            margin-bottom: 25px;
         }
-        .album-art img {
+        .big-art img {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
 
         .track-details {
-            flex: 1;
-            overflow: hidden;
+            width: 100%;
+            max-width: 350px;
+            text-align: left;
+            margin-bottom: 25px;
         }
-        .track-details h2 {
-            margin: 0 0 5px 0;
-            font-size: 1.2rem;
+        .track-title-main {
+            font-size: 1.3rem;
+            font-weight: 700;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            margin-bottom: 4px;
         }
-        .track-details p {
-            margin: 0;
+        .track-artist-main {
+            font-size: 1.1rem;
             color: var(--sub-text);
-            font-size: 0.9rem;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+        .track-meta-album {
+            font-size: 0.85rem;
+            color: var(--sub-text);
+            margin-top: 5px;
         }
 
         /* Прогресс-бар */
-        .progress-section {
-            margin-top: 20px;
-            background: #fff;
-            padding: 12px 15px;
-            border-radius: 10px;
-            border: 1px solid #e5e5ea;
+        .progress-area {
+            width: 100%;
+            max-width: 350px;
+            margin-bottom: 20px;
         }
         .time-info {
             display: flex;
             justify-content: space-between;
             font-size: 0.75rem;
             color: var(--sub-text);
-            font-weight: 600;
-            margin-bottom: 8px;
+            margin-bottom: 5px;
         }
-        
         .progress-bar-container {
             position: relative;
-            height: 6px;
-            background: #e5e5ea;
-            border-radius: 3px;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
         }
         .progress-fill {
             position: absolute;
             top: 0;
             left: 0;
             height: 100%;
-            background: var(--blue-accent);
-            border-radius: 3px;
+            background: var(--accent);
+            border-radius: 2px;
             width: 0%;
             pointer-events: none;
         }
         .progress-bar-container input[type=range] {
             position: absolute;
-            top: -8px;
+            top: -10px;
             left: 0;
             width: 100%;
             height: 24px;
@@ -200,74 +201,26 @@
             cursor: pointer;
         }
 
-        /* --- КЛИК-ВИЛ (Колесо) --- */
-        .wheel-container {
+        /* Контролы */
+        .controls {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px 0;
+            gap: 40px;
+            width: 100%;
+            max-width: 300px;
         }
-        
-        .click-wheel {
-            width: 230px;
-            height: 230px;
-            border-radius: 50%;
-            background: var(--wheel-bg);
-            box-shadow: 
-                0 10px 25px rgba(0,0,0,0.15),
-                inset 0 2px 6px rgba(255,255,255,0.9),
-                inset 0 -3px 6px rgba(0,0,0,0.1);
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            touch-action: none;
-        }
-
-        /* Стрелочки на колесе */
-        .wheel-arrow {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            pointer-events: none;
-        }
-        .wheel-arrow.left { left: 25px; }
-        .wheel-arrow.right { right: 25px; }
-        .wheel-arrow svg { width: 24px; height: 24px; fill: #999; }
-
-        /* Центральная кнопка */
-        .center-button {
-            width: 85px;
-            height: 85px;
-            border-radius: 50%;
-            background: linear-gradient(145deg, #ffffff, #e6e6e6);
-            box-shadow: 
-                0 3px 8px rgba(0,0,0,0.15),
-                inset 0 1px 3px rgba(255,255,255,1);
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        .control-btn {
+            background: none;
+            border: none;
             cursor: pointer;
-            z-index: 5;
-            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        
-        .center-button:active {
-            background: #d4d4d4;
-            box-shadow: inset 0 2px 6px rgba(0,0,0,0.2);
-            transform: scale(0.96);
-        }
-
-        .center-button svg {
-            width: 36px;
-            height: 36px;
-            fill: #333;
-            margin-left: 4px;
-        }
-        .center-button.playing svg { margin-left: 0; }
-        .icon-pause { display: none; }
-        .center-button.playing .icon-play { display: none; }
-        .center-button.playing .icon-pause { display: block; }
+        .control-btn svg { fill: var(--accent); }
+        .play-btn svg { width: 50px; height: 50px; }
+        .skip-btn svg { width: 35px; height: 35px; }
 
         /* --- ЭКРАН ПОИСКА --- */
         .add-view {
@@ -277,153 +230,187 @@
             gap: 15px;
             overflow-y: auto;
         }
-        .search-box {
-            display: flex;
-            gap: 10px;
+        
+        .search-input-wrapper {
+            position: relative;
         }
-        .search-box input {
-            flex: 1;
-            padding: 15px;
-            border-radius: 10px;
-            border: 1px solid #ccc;
-            font-size: 16px;
-            outline: none;
-            background: #fff;
-        }
-        .search-box button {
-            padding: 0 20px;
+        .search-input-wrapper input {
+            width: 100%;
+            padding: 12px 15px 12px 35px;
             border-radius: 10px;
             border: none;
-            background: var(--blue-accent);
+            background: rgba(255,255,255,0.15);
             color: white;
             font-size: 16px;
+        }
+        .search-input-wrapper input::placeholder { color: rgba(255,255,255,0.5); }
+        .search-input-wrapper svg {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            fill: rgba(255,255,255,0.5);
+        }
+
+        /* Фильтры поиска */
+        .search-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        .filter-btn {
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: var(--sub-text);
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
         }
-        
+        .filter-btn.active {
+            background: var(--accent);
+            color: #000;
+        }
+
+        /* Результаты */
         .search-results {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
+            padding-bottom: 50px;
         }
         .result-item {
             display: flex;
             align-items: center;
-            background: #fff;
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid #e5e5ea;
             gap: 15px;
+            padding: 5px;
+            border-radius: 8px;
         }
-        .result-item img {
+        .result-item:active { background: rgba(255,255,255,0.1); }
+        
+        .result-cover {
             width: 50px;
             height: 50px;
-            border-radius: 4px;
+            border-radius: 6px;
             object-fit: cover;
+            background: #333;
         }
+        .result-cover.round { border-radius: 50%; }
+        
         .result-info {
             flex: 1;
             overflow: hidden;
         }
         .result-title {
+            font-size: 0.95rem;
             font-weight: 600;
-            font-size: 0.9rem;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        .result-artist {
+        .result-subtitle {
             font-size: 0.8rem;
             color: var(--sub-text);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            margin-top: 2px;
         }
-        .result-item button {
-            background: #e5e5ea;
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .action-btn {
+            background: rgba(255,255,255,0.15);
             border: none;
-            width: 35px;
-            height: 35px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
-            font-size: 20px;
-            font-weight: bold;
-            color: #333;
-            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
         }
-        .result-item button:active { background: #ccc; }
+        .action-btn svg { width: 16px; height: 16px; fill: white; }
+        .action-btn.play-action svg { width: 14px; height: 14px; margin-left: 2px; }
 
         #audio-player { display: none; }
     </style>
 </head>
 <body>
 
-    <!-- Вкладки -->
+    <div id="bg-blur"></div>
+
     <div class="tabs">
-        <div class="tab active" id="tab-music" onclick="switchTab('music')">MusicGram</div>
+        <div class="tab active" id="tab-music" onclick="switchTab('music')">Сейчас играет</div>
         <div class="tab" id="tab-add" onclick="switchTab('add')">Поиск</div>
     </div>
 
-    <!-- Экран плеера -->
+    <!-- ЭКРАН ПЛЕЕРА -->
     <div class="screen active" id="screen-music">
         <div class="player-view">
             
-            <div class="track-display-wrapper">
-                <div id="track-container">
-                    <div class="track-main">
-                        <div class="album-art" id="album-art-container"></div>
-                        <div class="track-details">
-                            <h2 id="track-title">Нет треков</h2>
-                            <p id="track-artist">Найдите музыку</p>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-section">
-                        <div class="time-info">
-                            <span id="current-time">0:00</span>
-                            <span id="duration">0:00</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-fill" id="progress-fill"></div>
-                            <input type="range" id="progress-bar" min="0" max="100" value="0">
-                        </div>
-                    </div>
+            <div class="swipe-area" id="swipe-area">
+                <div class="album-info-header" id="album-header"></div>
+                
+                <div class="big-art" id="big-art-container">
+                    <!-- Обложка -->
+                </div>
+
+                <div class="track-details">
+                    <div class="track-title-main" id="track-title">Нет треков</div>
+                    <div class="track-artist-main" id="track-artist">Найдите музыку во вкладке Поиск</div>
+                    <div class="track-meta-album" id="track-album-meta"></div>
                 </div>
             </div>
 
-            <!-- Click Wheel -->
-            <div class="wheel-container">
-                <div class="click-wheel" id="click-wheel">
-                    <!-- Стрелочки -->
-                    <div class="wheel-arrow left">
-                        <svg viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>
-                    </div>
-                    <div class="wheel-arrow right">
-                        <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
-                    </div>
-
-                    <!-- Кнопка Play/Pause -->
-                    <div class="center-button" id="play-btn">
-                        <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        <svg class="icon-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                    </div>
+            <div class="progress-area">
+                <div class="time-info">
+                    <span id="current-time">0:00</span>
+                    <span id="duration">0:00</span>
                 </div>
+                <div class="progress-bar-container">
+                    <div class="progress-fill" id="progress-fill"></div>
+                    <input type="range" id="progress-bar" min="0" max="100" value="0">
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn skip-btn" onclick="prevTrack()">
+                    <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+                <button class="control-btn play-btn" id="play-btn" onclick="togglePlay()">
+                    <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg class="icon-pause" style="display:none;" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <button class="control-btn skip-btn" onclick="nextTrack()">
+                    <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
             </div>
 
         </div>
     </div>
 
-    <!-- Экран поиска -->
+    <!-- ЭКРАН ПОИСКА -->
     <div class="screen" id="screen-add">
         <div class="add-view">
-            <div class="search-box">
-                <input type="text" id="search-input" placeholder="Исполнитель или трек...">
-                <button onclick="searchMusic()">Найти</button>
+            <div class="search-input-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                <input type="text" id="search-input" placeholder="Что послушаем?" onkeypress="handleSearchEnter(event)">
             </div>
+            
+            <div class="search-filters">
+                <button class="filter-btn active" onclick="setSearchFilter('song', this)">Треки</button>
+                <button class="filter-btn" onclick="setSearchFilter('album', this)">Альбомы</button>
+                <button class="filter-btn" onclick="setSearchFilter('artist', this)">Артисты</button>
+            </div>
+
             <div class="search-results" id="search-results">
-                <!-- Сюда будут падать результаты -->
+                <!-- Сюда падают результаты -->
             </div>
         </div>
     </div>
@@ -431,24 +418,34 @@
     <audio id="audio-player"></audio>
 
     <script>
-        // Пустой плейлист (Kanye удален)
         let playlist = [];
         let currentTrackIndex = 0;
-        const audio = document.getElementById('audio-player');
         let isPlaying = false;
-        const colorThief = new ColorThief();
+        let currentSearchFilter = 'song';
 
-        // Элементы
-        const trackTitle = document.getElementById('track-title');
-        const trackArtist = document.getElementById('track-artist');
-        const albumArtContainer = document.getElementById('album-art-container');
-        const playBtn = document.getElementById('play-btn');
-        const progressBar = document.getElementById('progress-bar');
-        const progressFill = document.getElementById('progress-fill');
-        const currentTimeEl = document.getElementById('current-time');
-        const durationEl = document.getElementById('duration');
-        const trackContainer = document.getElementById('track-container');
+        const audio = document.getElementById('audio-player');
+        const bgBlur = document.getElementById('bg-blur');
+        
+        // DOM Элементы
+        const ui = {
+            title: document.getElementById('track-title'),
+            artist: document.getElementById('track-artist'),
+            albumMeta: document.getElementById('track-album-meta'),
+            albumHeader: document.getElementById('album-header'),
+            bigArt: document.getElementById('big-art-container'),
+            playBtn: document.getElementById('play-btn'),
+            iconPlay: document.querySelector('.icon-play'),
+            iconPause: document.querySelector('.icon-pause'),
+            progressFill: document.getElementById('progress-fill'),
+            progressBar: document.getElementById('progress-bar'),
+            currentTime: document.getElementById('current-time'),
+            duration: document.getElementById('duration'),
+            swipeArea: document.getElementById('swipe-area'),
+            searchInput: document.getElementById('search-input'),
+            searchResults: document.getElementById('search-results')
+        };
 
+        // --- УПРАВЛЕНИЕ ИНТЕРФЕЙСОМ ---
         function switchTab(tab) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -456,39 +453,25 @@
             document.getElementById(`tab-${tab}`).classList.add('active');
         }
 
-        // --- ДИНАМИЧЕСКИЙ ФОН ПОД ОБЛОЖКУ ---
-        function updateTheme(imageUrl) {
-            const img = new Image();
-            img.crossOrigin = 'Anonymous';
-            img.src = imageUrl;
-            img.onload = function() {
-                try {
-                    const color = colorThief.getColor(img);
-                    const rgbStr = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
-                    
-                    // Делаем цвет фона чуть светлее, чтобы черный текст читался
-                    const brightness = (color[0]*299 + color[1]*587 + color[2]*114) / 1000;
-                    if (brightness < 150) {
-                        document.documentElement.style.setProperty('--bg-color', `rgb(${Math.min(255, color[0]+70)}, ${Math.min(255, color[1]+70)}, ${Math.min(255, color[2]+70)})`);
-                    } else {
-                        document.documentElement.style.setProperty('--bg-color', rgbStr);
-                    }
-                } catch(e) {
-                    document.documentElement.style.setProperty('--bg-color', '#f2f2f7'); // Дефолт, если ошибка
-                }
-            }
-            img.onerror = function() {
-                document.documentElement.style.setProperty('--bg-color', '#f2f2f7');
+        function updatePlayStateUI() {
+            if (isPlaying) {
+                ui.iconPlay.style.display = 'none';
+                ui.iconPause.style.display = 'block';
+            } else {
+                ui.iconPlay.style.display = 'block';
+                ui.iconPause.style.display = 'none';
             }
         }
 
         // --- ЛОГИКА ПЛЕЕРА ---
         function loadTrack(index, animateDir = null) {
             if (playlist.length === 0) {
-                trackTitle.textContent = "Нет треков";
-                trackArtist.textContent = "Найдите музыку";
-                albumArtContainer.innerHTML = '';
-                document.documentElement.style.setProperty('--bg-color', '#f2f2f7');
+                ui.title.textContent = "Нет треков";
+                ui.artist.textContent = "Найдите музыку во вкладке Поиск";
+                ui.albumMeta.textContent = "";
+                ui.albumHeader.textContent = "";
+                ui.bigArt.innerHTML = '';
+                bgBlur.style.backgroundImage = 'none';
                 audio.src = "";
                 return;
             }
@@ -499,31 +482,43 @@
             const track = playlist[currentTrackIndex];
 
             const updateDOM = () => {
-                trackTitle.textContent = track.title;
-                trackArtist.textContent = track.artist;
-                albumArtContainer.innerHTML = `<img src="${track.cover}" crossorigin="anonymous" alt="cover">`;
+                ui.title.textContent = track.title;
+                ui.artist.textContent = track.artist;
                 
-                updateTheme(track.cover); // Меняем фон
-                
-                audio.src = track.url;
-                if (isPlaying) {
-                    audio.play().catch(e => console.log("Ошибка", e));
+                // Обработка альбома и фитов
+                if (track.collectionName) {
+                    ui.albumHeader.textContent = track.collectionName;
+                    // Форматируем: [Номер трека] Название
+                    ui.albumMeta.textContent = `${track.trackNumber ? track.trackNumber + '. ' : ''}${track.title}`;
+                    // Если в названии нет фита, можно добавить из artistName (но в iTunes обычно все в trackName)
+                } else {
+                    ui.albumHeader.textContent = "Сингл";
+                    ui.albumMeta.textContent = "";
                 }
+
+                ui.bigArt.innerHTML = `<img src="${track.cover}" crossorigin="anonymous" alt="cover">`;
+                bgBlur.style.backgroundImage = `url('${track.cover}')`;
+
+                audio.src = track.url;
+                if (isPlaying) audio.play().catch(e => console.log(e));
             };
 
-            if (animateDir === 'next') {
-                trackContainer.classList.add('slide-anim-left');
+            // Анимации свайпа
+            if (animateDir === 'up') {
+                ui.swipeArea.classList.add('swipe-up-out');
                 setTimeout(() => {
                     updateDOM();
-                    trackContainer.classList.remove('slide-anim-left');
-                    trackContainer.classList.add('slide-anim-right');
-                    setTimeout(() => trackContainer.classList.remove('slide-anim-right'), 300);
+                    ui.swipeArea.classList.remove('swipe-up-out');
+                    ui.swipeArea.classList.add('swipe-up-in');
+                    setTimeout(() => ui.swipeArea.classList.remove('swipe-up-in'), 300);
                 }, 300);
-            } else if (animateDir === 'prev') {
-                trackContainer.classList.add('slide-anim-left'); // Можно сделать обратную анимацию
+            } else if (animateDir === 'down') {
+                ui.swipeArea.classList.add('swipe-down-out');
                 setTimeout(() => {
                     updateDOM();
-                    trackContainer.classList.remove('slide-anim-left');
+                    ui.swipeArea.classList.remove('swipe-down-out');
+                    ui.swipeArea.classList.add('swipe-down-in');
+                    setTimeout(() => ui.swipeArea.classList.remove('swipe-down-in'), 300);
                 }, 300);
             } else {
                 updateDOM();
@@ -534,50 +529,43 @@
             if (playlist.length === 0) return;
             if (isPlaying) {
                 audio.pause();
-                playBtn.classList.remove('playing');
             } else {
-                audio.play().catch(e => console.log("Ошибка", e));
-                playBtn.classList.add('playing');
+                audio.play().catch(e => console.log(e));
             }
             isPlaying = !isPlaying;
+            updatePlayStateUI();
         }
 
         function nextTrack() {
             if (playlist.length === 0) return;
-            loadTrack(currentTrackIndex + 1, 'next');
-            isPlaying = false; 
-            togglePlay(); 
+            loadTrack(currentTrackIndex + 1, 'up');
+            isPlaying = true; 
+            updatePlayStateUI();
         }
 
         function prevTrack() {
             if (playlist.length === 0) return;
-            loadTrack(currentTrackIndex - 1, 'prev');
-            isPlaying = false;
-            togglePlay();
+            loadTrack(currentTrackIndex - 1, 'down');
+            isPlaying = true;
+            updatePlayStateUI();
         }
 
+        // Обновление таймлайна
         audio.addEventListener('timeupdate', () => {
             if (audio.duration) {
                 const percent = (audio.currentTime / audio.duration) * 100;
-                progressFill.style.width = `${percent}%`;
-                progressBar.value = percent;
-                currentTimeEl.textContent = formatTime(audio.currentTime);
-                durationEl.textContent = formatTime(audio.duration);
+                ui.progressFill.style.width = `${percent}%`;
+                ui.progressBar.value = percent;
+                ui.currentTime.textContent = formatTime(audio.currentTime);
+                ui.duration.textContent = formatTime(audio.duration);
             }
         });
 
-        audio.addEventListener('ended', () => {
-            playBtn.classList.remove('playing');
-            isPlaying = false;
-            nextTrack();
+        audio.addEventListener('ended', () => nextTrack());
+        ui.progressBar.addEventListener('input', (e) => {
+            audio.currentTime = (e.target.value / 100) * audio.duration;
         });
 
-        progressBar.addEventListener('input', (e) => {
-            const time = (e.target.value / 100) * audio.duration;
-            audio.currentTime = time;
-        });
-
-        playBtn.addEventListener('click', togglePlay);
         function formatTime(seconds) {
             if (isNaN(seconds)) return "0:00";
             const m = Math.floor(seconds / 60);
@@ -585,109 +573,186 @@
             return `${m}:${s < 10 ? '0' : ''}${s}`;
         }
 
-        // --- КЛИК-ВИЛ ---
-        const wheel = document.getElementById('click-wheel');
-        let isDragging = false, lastAngle = 0, accumulatedRotation = 0;
-        const threshold = 45;
+        // --- СВАЙПЫ ---
+        let touchStartY = 0;
+        let touchEndY = 0;
 
-        function getAngle(x, y) {
-            const rect = wheel.getBoundingClientRect();
-            return Math.atan2(y - (rect.top + rect.height / 2), x - (rect.left + rect.width / 2)) * (180 / Math.PI);
+        ui.swipeArea.addEventListener('touchstart', e => {
+            touchStartY = e.changedTouches[0].screenY;
+        }, {passive: true});
+
+        ui.swipeArea.addEventListener('touchend', e => {
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, {passive: true});
+
+        function handleSwipe() {
+            const deltaY = touchStartY - touchEndY;
+            if (deltaY > 50) { // Свайп вверх
+                nextTrack();
+            } else if (deltaY < -50) { // Свайп вниз
+                prevTrack();
+            }
         }
 
-        wheel.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('#play-btn')) return;
-            isDragging = true;
-            lastAngle = getAngle(e.clientX, e.clientY);
-            accumulatedRotation = 0;
-        });
+        // --- ПОИСК (iTunes API) ---
+        function handleSearchEnter(e) {
+            if (e.key === 'Enter') searchMusic();
+        }
 
-        wheel.addEventListener('pointermove', (e) => {
-            if (!isDragging) return;
-            const currentAngle = getAngle(e.clientX, e.clientY);
-            let delta = currentAngle - lastAngle;
-            if (delta > 180) delta -= 360;
-            if (delta < -180) delta += 360;
-            accumulatedRotation += delta;
-            lastAngle = currentAngle;
+        function setSearchFilter(filter, btn) {
+            currentSearchFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if(ui.searchInput.value.trim()) searchMusic();
+        }
 
-            if (accumulatedRotation > threshold) { nextTrack(); accumulatedRotation = 0; }
-            else if (accumulatedRotation < -threshold) { prevTrack(); accumulatedRotation = 0; }
-        });
-
-        wheel.addEventListener('pointerup', () => isDragging = false);
-        wheel.addEventListener('pointerleave', () => isDragging = false);
-
-        // --- ПОИСК МУЗЫКИ (iTunes API) ---
         async function searchMusic() {
-            const query = document.getElementById('search-input').value.trim();
+            const query = ui.searchInput.value.trim();
             if (!query) return;
 
-            const resultsContainer = document.getElementById('search-results');
-            resultsContainer.innerHTML = '<div style="text-align:center; padding: 20px; color: #666;">Ищем...</div>';
+            ui.searchResults.innerHTML = '<div style="text-align:center; padding: 20px; color: rgba(255,255,255,0.5);">Ищем...</div>';
+
+            let entity = 'song';
+            if (currentSearchFilter === 'album') entity = 'album';
+            if (currentSearchFilter === 'artist') entity = 'musicArtist';
 
             try {
-                // Запрос к открытому API iTunes
-                const response = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=15&country=RU`);
+                const response = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=${entity}&limit=25&country=RU`);
                 const data = await response.json();
 
-                resultsContainer.innerHTML = '';
-                
+                ui.searchResults.innerHTML = '';
                 if (data.results.length === 0) {
-                    resultsContainer.innerHTML = '<div style="text-align:center; padding: 20px; color: #666;">Ничего не найдено</div>';
+                    ui.searchResults.innerHTML = '<div style="text-align:center; padding: 20px; color: rgba(255,255,255,0.5);">Ничего не найдено</div>';
                     return;
                 }
 
-                data.results.forEach(track => {
-                    if (!track.previewUrl) return; // Пропускаем, если нет аудио
-
+                data.results.forEach(item => {
+                    if (entity === 'song' && !item.previewUrl) return;
+                    
                     const div = document.createElement('div');
                     div.className = 'result-item';
-                    
-                    // Убираем одинарные кавычки из названий, чтобы не ломался HTML
-                    const safeTitle = track.trackName.replace(/'/g, "\\'");
-                    const safeArtist = track.artistName.replace(/'/g, "\\'");
-                    const cover = track.artworkUrl100.replace('100x100', '300x300');
+
+                    let cover = '';
+                    let title = '';
+                    let subtitle = '';
+                    let actionsHtml = '';
+
+                    if (entity === 'song') {
+                        cover = item.artworkUrl100.replace('100x100', '300x300');
+                        title = item.trackName;
+                        subtitle = item.artistName;
+                        actionsHtml = `
+                            <div class="result-actions">
+                                <button class="action-btn play-action" onclick="previewTrack('${item.previewUrl}')"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+                                <button class="action-btn" onclick="addTrack('${item.previewUrl}', '${item.trackName.replace(/'/g, "\\'")}', '${item.artistName.replace(/'/g, "\\'")}', '${cover}', '${item.collectionName ? item.collectionName.replace(/'/g, "\\'") : ''}', ${item.trackNumber || 0})"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+                            </div>
+                        `;
+                    } else if (entity === 'album') {
+                        cover = item.artworkUrl100.replace('100x100', '300x300');
+                        title = item.collectionName;
+                        subtitle = item.artistName;
+                        actionsHtml = `
+                            <div class="result-actions">
+                                <button class="action-btn" onclick="addAlbum(${item.collectionId})"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+                            </div>
+                        `;
+                    } else if (entity === 'artist') {
+                        cover = item.artworkUrl100 ? item.artworkUrl100.replace('100x100', '300x300') : 'https://via.placeholder.com/100?text=Artist';
+                        title = item.artistName;
+                        subtitle = 'Артист';
+                        actionsHtml = `
+                            <div class="result-actions">
+                                <button class="action-btn" onclick="searchArtistTracks('${item.artistName.replace(/'/g, "\\'")}')"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+                            </div>
+                        `;
+                    }
 
                     div.innerHTML = `
-                        <img src="${track.artworkUrl100}" alt="cover">
+                        <img src="${cover}" class="result-cover ${entity==='artist'?'round':''}">
                         <div class="result-info">
-                            <div class="result-title">${track.trackName}</div>
-                            <div class="result-artist">${track.artistName}</div>
+                            <div class="result-title">${title}</div>
+                            <div class="result-subtitle">${subtitle}</div>
                         </div>
-                        <button onclick="addTrackFromSearch('${track.previewUrl}', '${safeTitle}', '${safeArtist}', '${cover}')">+</button>
+                        ${actionsHtml}
                     `;
-                    resultsContainer.appendChild(div);
+                    ui.searchResults.appendChild(div);
                 });
 
             } catch (error) {
-                resultsContainer.innerHTML = '<div style="text-align:center; padding: 20px; color: red;">Ошибка поиска. Проверьте интернет.</div>';
+                ui.searchResults.innerHTML = '<div style="text-align:center; padding: 20px; color: #ff453a;">Ошибка сети</div>';
             }
         }
 
-        // Добавление найденного трека в плейлист
-        function addTrackFromSearch(url, title, artist, cover) {
-            playlist.push({ url, title, artist, cover });
+        // Временное прослушивание (превью)
+        function previewTrack(url) {
+            audio.src = url;
+            isPlaying = true;
+            updatePlayStateUI();
+            audio.play().catch(e => console.log("Ошибка превью", e));
+        }
+
+        // Добавление одного трека
+        function addTrack(url, title, artist, cover, collectionName, trackNumber) {
+            playlist.push({ url, title, artist, cover, collectionName, trackNumber });
             
-            // Если это первый трек, сразу загружаем и включаем
+            // Визуальный отклик на кнопке
+            event.target.closest('button').style.background = '#34c759';
+            setTimeout(() => event.target.closest('button').style.background = '', 500);
+
             if (playlist.length === 1) {
                 loadTrack(0);
-                switchTab('music');
-                isPlaying = false;
-                togglePlay();
-            } else {
-                // Иначе просто показываем уведомление (можно сделать красивее)
-                const btn = event.target;
-                btn.textContent = '✓';
-                btn.style.background = '#34c759';
-                btn.style.color = 'white';
-                setTimeout(() => { btn.textContent = '+'; btn.style.background = '#e5e5ea'; btn.style.color = '#333'; }, 1500);
             }
         }
 
+        // Добавление целого альбома
+        async function addAlbum(collectionId) {
+            const btn = event.target.closest('button');
+            btn.innerHTML = '...'; // Индикатор загрузки
+            
+            try {
+                const response = await fetch(`https://itunes.apple.com/lookup?id=${collectionId}&entity=song`);
+                const data = await response.json();
+                
+                // Первый элемент в results — это инфа об альбоме, дальше треки
+                const tracks = data.results.slice(1);
+                
+                tracks.forEach(item => {
+                    if (item.previewUrl) {
+                        playlist.push({
+                            url: item.previewUrl,
+                            title: item.trackName,
+                            artist: item.artistName,
+                            cover: item.artworkUrl100.replace('100x100', '300x300'),
+                            collectionName: item.collectionName,
+                            trackNumber: item.trackNumber
+                        });
+                    }
+                });
+                
+                btn.style.background = '#34c759';
+                btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+                
+                if (playlist.length > 0 && !isPlaying) {
+                    loadTrack(currentTrackIndex);
+                }
+            } catch(e) {
+                btn.innerHTML = 'Err';
+            }
+        }
+
+        // Поиск треков конкретного артиста
+        function searchArtistTracks(artistName) {
+            ui.searchInput.value = artistName;
+            setSearchFilter('song', document.querySelectorAll('.filter-btn')[0]);
+            searchMusic();
+        }
+
+        // Инициализация
         window.onload = () => {
             if (window.Telegram && window.Telegram.WebApp) {
                 window.Telegram.WebApp.expand();
+                window.Telegram.WebApp.setHeaderColor('#000000');
             }
         };
     </script>
