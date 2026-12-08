@@ -82,7 +82,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* --- СПИСКИ (Как на рисунке) --- */
+        /* --- СПИСКИ --- */
         .list-item {
             display: flex;
             align-items: center;
@@ -196,6 +196,7 @@
             cursor: pointer;
         }
         .icon-btn svg { width: 16px; height: 16px; fill: white; }
+        .icon-btn.play svg { margin-left: 2px; }
 
         /* --- МИНИ-ПЛЕЕР --- */
         .mini-player {
@@ -223,7 +224,7 @@
         .mini-play { background: none; border: none; padding: 5px; cursor: pointer; }
         .mini-play svg { width: 24px; height: 24px; fill: white; }
 
-        /* --- ПОЛНОЭКРАННЫЙ ПЛЕЕР (Как в прошлой версии) --- */
+        /* --- ПОЛНОЭКРАННЫЙ ПЛЕЕР --- */
         .full-player {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -324,22 +325,19 @@
     <!-- КОНТЕНТ -->
     <div class="main-content">
         
-        <!-- Вкладка Моё -->
         <div class="screen active" id="pane-mine">
             <div id="my-tracks-list"></div>
         </div>
 
-        <!-- Вкладка Альбомы -->
         <div class="screen" id="pane-albums">
             <div id="my-albums-list"></div>
         </div>
 
-        <!-- Вкладка Поиск -->
         <div class="screen" id="pane-search">
             <div class="search-box">
                 <div class="search-input-wrapper">
                     <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                    <input type="text" id="search-input" placeholder="Что послушаем?">
+                    <input type="text" id="search-input" placeholder="Трек, альбом или артист...">
                 </div>
                 <div class="filters">
                     <button class="filter-btn active" onclick="setFilter('song', this)">Треки</button>
@@ -412,9 +410,9 @@
     <audio id="audio-player"></audio>
 
     <script>
-        let myTracks = []; // Синглы (Моё)
-        let myAlbums = []; // Альбомы
-        let queue = [];    // Очередь воспроизведения
+        let myTracks = [];
+        let myAlbums = [];
+        let queue = [];    
         let currentTrackIndex = 0;
         let isPlaying = false;
         let currentFilter = 'song';
@@ -422,7 +420,13 @@
 
         const audio = document.getElementById('audio-player');
 
-        // --- НАВИГАЦИЯ ---
+        // Хелпер для получения обложки высокого разрешения (600x600)
+        function getHiResCover(url) {
+            if (!url) return 'https://via.placeholder.com/300?text=No+Cover';
+            // iTunes отдает ссылки вида .../100x100bb.jpg. Меняем на 600x600bb.jpg для Retina
+            return url.replace('100x100bb', '600x600bb').replace('100x100', '600x600');
+        }
+
         function switchTab(tabName, btn) {
             document.querySelectorAll('.screen').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.tab').forEach(n => n.classList.remove('active'));
@@ -430,7 +434,6 @@
             btn.classList.add('active');
         }
 
-        // --- ОТРИСОВКА СПИСКОВ ---
         function renderLibrary() {
             const mineList = document.getElementById('my-tracks-list');
             mineList.innerHTML = '';
@@ -471,7 +474,7 @@
 
         function playFromLibrary(type, index) {
             if (type === 'tracks') {
-                queue = [...myTracks]; // Играем все синглы подряд
+                queue = [...myTracks];
                 currentTrackIndex = index;
             } else if (type === 'albums') {
                 queue = myAlbums[index].tracks;
@@ -486,7 +489,6 @@
             }
         }
 
-        // --- ЛОГИКА ПЛЕЕРА ---
         function loadTrack(index, animateDir = null) {
             if (queue.length === 0) return;
             if (index >= queue.length) index = 0;
@@ -587,7 +589,6 @@
         function openFullPlayer() { document.getElementById('full-player').classList.add('active'); }
         function closeFullPlayer() { document.getElementById('full-player').classList.remove('active'); }
 
-        // --- СВАЙПЫ ---
         let touchStartY = 0;
         const swipeArea = document.getElementById('swipe-area');
         swipeArea.addEventListener('touchstart', e => { touchStartY = e.changedTouches[0].screenY; }, {passive: true});
@@ -621,7 +622,8 @@
             let entity = currentFilter; 
 
             try {
-                const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=${entity}&limit=20&country=RU`);
+                // limit=50 дает больше результатов, country=US дает самый полный каталог
+                const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=${entity}&media=music&limit=50&country=US`);
                 const data = await res.json();
                 
                 resultsDiv.innerHTML = '';
@@ -633,13 +635,13 @@
                 data.results.forEach(item => {
                     if (entity === 'song' && !item.previewUrl) return;
 
-                    let cover = 'https://via.placeholder.com/100?text=No+Img';
+                    let cover = '';
                     let title = '';
                     let subtitle = '';
                     let action = '';
 
                     if (entity === 'song') {
-                        cover = item.artworkUrl100.replace('100x100', '300x300');
+                        cover = getHiResCover(item.artworkUrl100);
                         title = item.trackName;
                         subtitle = item.artistName;
                         action = `
@@ -653,7 +655,7 @@
                             </div>
                         `;
                     } else if (entity === 'album') {
-                        cover = item.artworkUrl100.replace('100x100', '300x300');
+                        cover = getHiResCover(item.artworkUrl100);
                         title = item.collectionName;
                         subtitle = item.artistName;
                         action = `
@@ -662,7 +664,7 @@
                             </button>
                         `;
                     } else if (entity === 'musicArtist') {
-                        cover = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(item.artistName) + '&background=random&color=fff&size=150';
+                        cover = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(item.artistName) + '&background=random&color=fff&size=200';
                         title = item.artistName;
                         subtitle = 'Артист';
                         action = `
@@ -685,7 +687,7 @@
                 });
 
             } catch (e) {
-                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сети</div>';
+                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сети. Попробуйте еще раз.</div>';
             }
         }
 
@@ -696,7 +698,7 @@
 
         function previewTrack(url) {
             if (!url) return;
-            queue = [{ url: url, title: 'Предпрослушивание', artist: 'Поиск', cover: 'https://via.placeholder.com/300?text=Preview' }];
+            queue = [{ url: url, title: 'Предпрослушивание', artist: '30 секунд', cover: 'https://via.placeholder.com/600?text=Preview' }];
             currentTrackIndex = 0;
             loadTrack(0);
             isPlaying = true;
@@ -713,7 +715,7 @@
         async function addAlbum(collectionId, btn) {
             btn.innerHTML = '...';
             try {
-                const res = await fetch(`https://itunes.apple.com/lookup?id=${collectionId}&entity=song`);
+                const res = await fetch(`https://itunes.apple.com/lookup?id=${collectionId}&entity=song&country=US`);
                 const data = await res.json();
                 
                 const albumInfo = data.results[0];
@@ -721,7 +723,7 @@
                     url: t.previewUrl,
                     title: t.trackName,
                     artist: t.artistName,
-                    cover: t.artworkUrl100.replace('100x100', '300x300'),
+                    cover: getHiResCover(t.artworkUrl100),
                     album: t.collectionName,
                     trackNumber: t.trackNumber
                 }));
@@ -730,7 +732,7 @@
                     myAlbums.push({
                         title: albumInfo.collectionName,
                         artist: albumInfo.artistName,
-                        cover: albumInfo.artworkUrl100.replace('100x100', '300x300'),
+                        cover: getHiResCover(albumInfo.artworkUrl100),
                         tracks: tracks
                     });
                     renderLibrary();
