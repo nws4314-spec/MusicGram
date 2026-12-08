@@ -3,59 +3,610 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BeatGram Player</title>
-    <link rel="stylesheet" href="style.css">
+    <title>MusicGram Player</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* --- СТИЛИ (Old iPod Aesthetic) --- */
+        :root {
+            --bg-color: #f2f2f7;
+            --text-color: #000;
+            --sub-text: #8e8e93;
+            --blue-accent: #007aff;
+            --wheel-bg: linear-gradient(135deg, #e6e6e6, #ffffff, #d4d4d4);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #ccc;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px 0;
+            font-weight: 600;
+            color: var(--sub-text);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .tab.active {
+            color: var(--blue-accent);
+            border-bottom: 2px solid var(--blue-accent);
+        }
+
+        /* Контейнеры экранов */
+        .screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        /* --- ЭКРАН ПЛЕЕРА --- */
+        .player-view {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        .track-display-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        /* Анимация перелистывания */
+        .slide-anim-left {
+            animation: slideOutLeft 0.3s forwards;
+        }
+        .slide-anim-right {
+            animation: slideInRight 0.3s forwards;
+        }
+        
+        @keyframes slideOutLeft {
+            0% { transform: translateX(0); opacity: 1; }
+            100% { transform: translateX(-100%); opacity: 0; }
+        }
+        @keyframes slideInRight {
+            0% { transform: translateX(100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        .track-main {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e5e5ea;
+        }
+
+        /* 3D Обложка */
+        .album-art {
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
+            border-radius: 6px;
+            background: #333;
+            box-shadow: 
+                inset 0 0 0 1px rgba(255,255,255,0.2),
+                3px 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .album-art .placeholder {
+            font-size: 40px;
+            color: #666;
+        }
+
+        .track-details {
+            flex: 1;
+            overflow: hidden;
+        }
+        .track-details h2 {
+            margin: 0 0 5px 0;
+            font-size: 1.2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .track-details p {
+            margin: 0;
+            color: var(--sub-text);
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Прогресс-бар */
+        .progress-section {
+            margin-top: 20px;
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #e5e5ea;
+        }
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--sub-text);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar-container {
+            position: relative;
+            height: 6px;
+            background: #e5e5ea;
+            border-radius: 3px;
+        }
+        .progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: var(--blue-accent);
+            border-radius: 3px;
+            width: 0%;
+            pointer-events: none;
+        }
+        .progress-bar-container input[type=range] {
+            position: absolute;
+            top: -8px;
+            left: 0;
+            width: 100%;
+            height: 24px;
+            margin: 0;
+            opacity: 0; /* Скрываем стандартный, используем кастомный */
+            z-index: 2;
+            cursor: pointer;
+        }
+
+        /* --- КЛИК-ВИЛ (Колесо) --- */
+        .wheel-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0;
+        }
+        
+        .click-wheel {
+            width: 230px;
+            height: 230px;
+            border-radius: 50%;
+            background: var(--wheel-bg);
+            box-shadow: 
+                0 10px 25px rgba(0,0,0,0.15),
+                inset 0 2px 6px rgba(255,255,255,0.9),
+                inset 0 -3px 6px rgba(0,0,0,0.1);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none; /* Отключаем скролл при касании */
+        }
+
+        /* Современная центральная кнопка */
+        .center-button {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            box-shadow: 
+                0 3px 8px rgba(0,0,0,0.15),
+                inset 0 1px 3px rgba(255,255,255,1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 5;
+            transition: all 0.1s ease;
+        }
+        
+        .center-button:active {
+            background: #d4d4d4;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.2);
+            transform: scale(0.96);
+        }
+
+        /* SVG Иконки внутри кнопки */
+        .center-button svg {
+            width: 36px;
+            height: 36px;
+            fill: #333;
+            transition: fill 0.2s;
+            margin-left: 4px; /* Небольшой сдвиг для визуального центрирования треугольника Play */
+        }
+        
+        /* Сдвиг для иконки паузы (чтобы была ровно по центру) */
+        .center-button.playing svg {
+            margin-left: 0;
+        }
+
+        /* Управление видимостью иконок */
+        .icon-pause { display: none; }
+        .center-button.playing .icon-play { display: none; }
+        .center-button.playing .icon-pause { display: block; }
+
+        /* --- ЭКРАН ДОБАВЛЕНИЯ --- */
+        .add-view {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+        .add-view input {
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            outline: none;
+            background: #fff;
+        }
+        .add-view input:focus {
+            border-color: var(--blue-accent);
+        }
+        .add-view button {
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            background: var(--blue-accent);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .add-view button:active {
+            opacity: 0.8;
+        }
+        
+        /* Скрытый аудиоплеер */
+        #audio-player {
+            display: none;
+        }
+    </style>
 </head>
 <body>
-    <div class="player-container">
-        <div class="header">
-            <h1>🎵 BeatGram</h1>
+
+    <!-- Вкладки -->
+    <div class="tabs">
+        <div class="tab active" id="tab-music" onclick="switchTab('music')">MusicGram</div>
+        <div class="tab" id="tab-add" onclick="switchTab('add')">Добавить</div>
+    </div>
+
+    <!-- Экран плеера -->
+    <div class="screen active" id="screen-music">
+        <div class="player-view">
+            
+            <!-- Блок трека с анимацией -->
+            <div class="track-display-wrapper">
+                <div id="track-container">
+                    <div class="track-main">
+                        <div class="album-art" id="album-art-container">
+                            <div class="placeholder">🎵</div>
+                        </div>
+                        <div class="track-details">
+                            <h2 id="track-title">Нет треков</h2>
+                            <p id="track-artist">Добавьте музыку</p>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-section">
+                        <div class="time-info">
+                            <span id="current-time">0:00</span>
+                            <span id="duration">0:00</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-fill" id="progress-fill"></div>
+                            <input type="range" id="progress-bar" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Click Wheel -->
+            <div class="wheel-container">
+                <div class="click-wheel" id="click-wheel">
+                    <!-- Современная кнопка Play/Pause -->
+                    <div class="center-button" id="play-btn">
+                        <!-- Иконка Play -->
+                        <svg class="icon-play" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <!-- Иконка Pause -->
+                        <svg class="icon-pause" viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
         </div>
+    </div>
 
-        <div class="current-track">
-            <div class="track-info">
-                <h2 id="track-title">Выберите трек</h2>
-                <p id="track-artist">—</p>
-            </div>
-            <div class="album-art">
-                <div class="album-placeholder">🎵</div>
-            </div>
-        </div>
-
-        <div class="controls">
-            <div class="progress-container">
-                <span id="current-time">0:00</span>
-                <input type="range" id="progress-bar" min="0" max="100" value="0">
-                <span id="duration">0:00</span>
-            </div>
-
-            <div class="buttons">
-                <button id="prev-btn">⏮️</button>
-                <button id="play-btn">▶️</button>
-                <button id="next-btn">⏭️</button>
-            </div>
-
-            <div class="volume-container">
-                <span>🔊</span>
-                <input type="range" id="volume-bar" min="0" max="100" value="70">
-            </div>
-        </div>
-
-        <div class="playlist">
-            <h3>Плейлист</h3>
-            <ul id="playlist-items"></ul>
-        </div>
-
-        <div class="add-track">
-            <input type="text" id="track-url" placeholder="URL трека (mp3)">
-            <input type="text" id="track-name" placeholder="Название">
+    <!-- Экран добавления -->
+    <div class="screen" id="screen-add">
+        <div class="add-view">
+            <h2 style="margin: 0 0 10px 0;">Добавить трек</h2>
+            <input type="text" id="track-url" placeholder="URL трека (обязательно .mp3)">
+            <input type="text" id="track-name" placeholder="Название трека">
             <input type="text" id="track-artist-input" placeholder="Исполнитель">
-            <button id="add-btn">Добавить</button>
+            <button id="add-btn">Сохранить в MusicGram</button>
         </div>
     </div>
 
     <audio id="audio-player"></audio>
-    <script src="app.js"></script>
+
+    <script>
+        // --- БАЗА ДАННЫХ ТРЕКОВ ---
+        let playlist = [
+            {
+                url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                title: "Heaven is Whenever",
+                artist: "The Hold Steady"
+            },
+            {
+                url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+                title: "Midnight City",
+                artist: "M83"
+            }
+        ];
+
+        let currentTrackIndex = 0;
+        const audio = document.getElementById('audio-player');
+        let isPlaying = false;
+
+        // --- ЭЛЕМЕНТЫ ИНТЕРФЕЙСА ---
+        const trackTitle = document.getElementById('track-title');
+        const trackArtist = document.getElementById('track-artist');
+        const albumArtContainer = document.getElementById('album-art-container');
+        const playBtn = document.getElementById('play-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressFill = document.getElementById('progress-fill');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+        const trackContainer = document.getElementById('track-container');
+
+        // --- ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ---
+        function switchTab(tab) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(`screen-${tab}`).classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+        }
+
+        // --- ЛОГИКА ПЛЕЕРА ---
+        function loadTrack(index, animateDir = null) {
+            if (playlist.length === 0) {
+                trackTitle.textContent = "Нет треков";
+                trackArtist.textContent = "Добавьте музыку";
+                albumArtContainer.innerHTML = '<div class="placeholder">🎵</div>';
+                audio.src = "";
+                return;
+            }
+
+            if (index >= playlist.length) index = 0;
+            if (index < 0) index = playlist.length - 1;
+            currentTrackIndex = index;
+
+            const track = playlist[currentTrackIndex];
+
+            const updateDOM = () => {
+                trackTitle.textContent = track.title || "Без названия";
+                trackArtist.textContent = track.artist || "Неизвестный исполнитель";
+                albumArtContainer.innerHTML = `<img src="https://picsum.photos/200/200?random=${currentTrackIndex}" alt="cover">`; 
+                
+                audio.src = track.url;
+                if (isPlaying) {
+                    audio.play().catch(e => console.log("Ошибка воспроизведения", e));
+                }
+            };
+
+            // Анимация
+            if (animateDir === 'next') {
+                trackContainer.classList.add('slide-anim-left');
+                setTimeout(() => {
+                    updateDOM();
+                    trackContainer.classList.remove('slide-anim-left');
+                    trackContainer.classList.add('slide-anim-right');
+                    setTimeout(() => trackContainer.classList.remove('slide-anim-right'), 300);
+                }, 300);
+            } else if (animateDir === 'prev') {
+                trackContainer.classList.add('slide-anim-left');
+                setTimeout(() => {
+                    updateDOM();
+                    trackContainer.classList.remove('slide-anim-left');
+                }, 300);
+            } else {
+                updateDOM();
+            }
+        }
+
+        function togglePlay() {
+            if (playlist.length === 0) return;
+            
+            if (isPlaying) {
+                audio.pause();
+                playBtn.classList.remove('playing'); // Меняем иконку на Play
+            } else {
+                audio.play().catch(e => console.log("Ошибка", e));
+                playBtn.classList.add('playing'); // Меняем иконку на Pause
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function nextTrack() {
+            if (playlist.length === 0) return;
+            loadTrack(currentTrackIndex + 1, 'next');
+            isPlaying = false; 
+            togglePlay(); 
+        }
+
+        function prevTrack() {
+            if (playlist.length === 0) return;
+            loadTrack(currentTrackIndex - 1, 'prev');
+            isPlaying = false;
+            togglePlay();
+        }
+
+        // Обновление прогресс-бара
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                progressFill.style.width = `${percent}%`;
+                progressBar.value = percent;
+                
+                currentTimeEl.textContent = formatTime(audio.currentTime);
+                durationEl.textContent = formatTime(audio.duration);
+            }
+        });
+
+        // Обработка окончания трека
+        audio.addEventListener('ended', () => {
+            playBtn.classList.remove('playing');
+            isPlaying = false;
+            nextTrack();
+        });
+
+        progressBar.addEventListener('input', (e) => {
+            const time = (e.target.value / 100) * audio.duration;
+            audio.currentTime = time;
+        });
+
+        playBtn.addEventListener('click', togglePlay);
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        // --- ЛОГИКА КЛИК-ВИЛА (КРУТИЛКИ) ---
+        const wheel = document.getElementById('click-wheel');
+        let isDragging = false;
+        let startAngle = 0;
+        let lastAngle = 0;
+        let accumulatedRotation = 0;
+        const threshold = 45; // Градусы для срабатывания
+
+        function getAngle(x, y) {
+            const rect = wheel.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            return Math.atan2(y - centerY, x - centerX) * (180 / Math.PI);
+        }
+
+        wheel.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('#play-btn')) return; // Игнорируем клик по центру
+            isDragging = true;
+            startAngle = getAngle(e.clientX, e.clientY);
+            lastAngle = startAngle;
+            accumulatedRotation = 0;
+        });
+
+        wheel.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            
+            const currentAngle = getAngle(e.clientX, e.clientY);
+            let delta = currentAngle - lastAngle;
+
+            // Обработка перехода через 180/-180
+            if (delta > 180) delta -= 360;
+            if (delta < -180) delta += 360;
+
+            accumulatedRotation += delta;
+            lastAngle = currentAngle;
+
+            if (accumulatedRotation > threshold) {
+                nextTrack();
+                accumulatedRotation = 0;
+            } else if (accumulatedRotation < -threshold) {
+                prevTrack();
+                accumulatedRotation = 0;
+            }
+        });
+
+        wheel.addEventListener('pointerup', () => isDragging = false);
+        wheel.addEventListener('pointerleave', () => isDragging = false);
+
+        // --- ЛОГИКА ДОБАВЛЕНИЯ ТРЕКОВ ---
+        document.getElementById('add-btn').addEventListener('click', () => {
+            const url = document.getElementById('track-url').value;
+            const name = document.getElementById('track-name').value;
+            const artist = document.getElementById('track-artist-input').value;
+
+            if (!url) {
+                alert("Введите ссылку на mp3!");
+                return;
+            }
+
+            playlist.push({
+                url: url,
+                title: name || "Без названия",
+                artist: artist || "Неизвестный исполнитель"
+            });
+
+            document.getElementById('track-url').value = '';
+            document.getElementById('track-name').value = '';
+            document.getElementById('track-artist-input').value = '';
+
+            alert("Трек добавлен!");
+            
+            if (playlist.length === 1) loadTrack(0);
+            
+            switchTab('music');
+        });
+
+        // Инициализация
+        window.onload = () => {
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.expand();
+                window.Telegram.WebApp.setHeaderColor('#f2f2f7');
+            }
+            loadTrack(0);
+        };
+
+    </script>
 </body>
 </html>
