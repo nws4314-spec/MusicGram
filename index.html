@@ -96,7 +96,6 @@
         .list-title { font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
         .list-subtitle { font-size: 0.85rem; color: var(--sub-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        /* ПОИСК */
         .search-box { position: sticky; top: 0; background: transparent; padding-bottom: 15px; z-index: 10; }
         .search-input-wrapper {
             background: rgba(255,255,255,0.15);
@@ -136,7 +135,6 @@
         .icon-btn svg { width: 16px; height: 16px; fill: white; }
         .icon-btn.play svg { margin-left: 2px; }
 
-        /* МИНИ-ПЛЕЕР */
         .mini-player {
             position: fixed;
             bottom: 10px; left: 10px; right: 10px;
@@ -160,7 +158,6 @@
         .mini-play { background: none; border: none; padding: 5px; cursor: pointer; }
         .mini-play svg { width: 24px; height: 24px; fill: white; }
 
-        /* ПОЛНОЭКРАННЫЙ ПЛЕЕР */
         .full-player {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -253,14 +250,19 @@
             <div class="search-box">
                 <div class="search-input-wrapper">
                     <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                    <input type="text" id="search-input" placeholder="Поиск треков (полные версии)...">
+                    <!-- Измененный плейсхолдер -->
+                    <input type="text" id="search-input" placeholder="Поиск трека...">
+                </div>
+                <div class="filters">
+                    <button class="filter-btn active" onclick="setFilter('song', this)">Треки</button>
+                    <button class="filter-btn" onclick="setFilter('album', this)">Альбомы</button>
+                    <button class="filter-btn" onclick="setFilter('artist', this)">Артисты</button>
                 </div>
             </div>
             <div id="search-results"></div>
         </div>
     </div>
 
-    <!-- МИНИ-ПЛЕЕР -->
     <div class="mini-player" id="mini-player" onclick="openFullPlayer()">
         <img src="" id="mini-cover" class="mini-cover">
         <div class="mini-info">
@@ -273,7 +275,6 @@
         </button>
     </div>
 
-    <!-- ПОЛНОЭКРАННЫЙ ПЛЕЕР -->
     <div class="full-player" id="full-player">
         <div id="player-bg"></div>
         <button class="close-player" onclick="closeFullPlayer()">
@@ -319,15 +320,15 @@
     <audio id="audio-player"></audio>
 
     <script>
-        // Ссылка на твой локальный сервер. 
-        // Если будешь выкладывать в интернет, замени на публичный IP/домен.
-        const BACKEND_URL = "http://127.0.0.1:8000"; 
-
+        // Твоя новая ссылка на сервер Render
+        const BACKEND_URL = "https://music-bot-api-cb7d.onrender.com"; 
+        
         let myTracks = [];
         let myAlbums = [];
         let queue = [];    
         let currentTrackIndex = 0;
         let isPlaying = false;
+        let currentFilter = 'song'; 
         let searchTimeout = null;
 
         const audio = document.getElementById('audio-player');
@@ -361,7 +362,7 @@
             const albumsList = document.getElementById('my-albums-list');
             albumsList.innerHTML = '';
             if (myAlbums.length === 0) {
-                albumsList.innerHTML = '<div class="empty-state">Здесь будут ваши плейлисты/альбомы</div>';
+                albumsList.innerHTML = '<div class="empty-state">Здесь будут ваши альбомы</div>';
             } else {
                 myAlbums.forEach((album, index) => {
                     albumsList.innerHTML += `
@@ -414,18 +415,15 @@
                 document.getElementById('player-artist').textContent = track.artist;
                 document.getElementById('player-album').textContent = track.album || 'Сингл';
 
-                // ВАЖНО: Здесь мы формируем ссылку на наш бэкенд для стриминга
-                // Если у трека есть videoUrl (из поиска), мы просим сервер стримить его
-                if (track.videoUrl) {
-                    audio.src = `${BACKEND_URL}/api/stream?url=${encodeURIComponent(track.videoUrl)}`;
+                if (track.query) {
+                    audio.src = `${BACKEND_URL}/api/stream?q=${encodeURIComponent(track.query)}`;
                 } else {
-                    audio.src = track.url; // Фоллбэк, если это локальный трек
+                    audio.src = track.url; 
                 }
                 
                 if (isPlaying) {
-                    // Небольшая задержка, чтобы браузер успел подгрузить поток с сервера
                     setTimeout(() => {
-                        audio.play().catch(e => console.log("Ошибка воспроизведения:", e));
+                        audio.play().catch(e => console.log("Play error:", e));
                     }, 500);
                 }
             };
@@ -515,21 +513,29 @@
             else if (deltaY < -50) prevTrack();
         }, {passive: true});
 
-        // --- НОВЫЙ ПОИСК (ЧЕРЕЗ YT-DLP БЭКЕНД) ---
         document.getElementById('search-input').addEventListener('input', (e) => {
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(() => {
                 if (e.target.value.trim()) searchMusic(e.target.value.trim());
                 else document.getElementById('search-results').innerHTML = '';
-            }, 700); // Увеличил задержку до 0.7 сек, так как yt-dlp думает чуть дольше
+            }, 700); 
         });
+
+        function setFilter(filter, btn) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            const query = document.getElementById('search-input').value.trim();
+            if(query) searchMusic(query);
+        }
 
         async function searchMusic(query) {
             const resultsDiv = document.getElementById('search-results');
-            resultsDiv.innerHTML = '<div style="text-align:center; padding: 20px; color: rgba(255,255,255,0.5);">Ищем на YouTube...</div>';
+            resultsDiv.innerHTML = '<div style="text-align:center; padding: 20px; color: rgba(255,255,255,0.5);">Поиск...</div>';
 
             try {
-                const res = await fetch(`${BACKEND_URL}/api/search?q=${encodeURIComponent(query)}`);
+                const res = await fetch(`${BACKEND_URL}/api/search?q=${encodeURIComponent(query)}&type=${currentFilter}`);
                 const data = await res.json();
                 
                 resultsDiv.innerHTML = '';
@@ -539,36 +545,59 @@
                 }
 
                 data.results.forEach(item => {
-                    // YouTube отдает обложки вида hqdefault, можем попросить maxresdefault
-                    let cover = item.thumbnail ? item.thumbnail.replace('hqdefault', 'maxresdefault') : 'https://via.placeholder.com/300?text=No+Cover';
+                    let cover = item.cover || 'https://via.placeholder.com/300?text=No+Cover';
                     
+                    let clickAction = '';
+                    let actionBtns = '';
+
+                    if (currentFilter === 'song') {
+                        clickAction = `playTrack('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')`;
+                        actionBtns = `
+                            <button class="icon-btn" onclick="event.stopPropagation(); playTrack('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')">
+                                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+                            <button class="icon-btn" onclick="event.stopPropagation(); addSingle('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')">
+                                <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            </button>
+                        `;
+                    } else if (currentFilter === 'album') {
+                        clickAction = `playAlbum(${item.id}, '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}')`;
+                        actionBtns = `
+                            <button class="icon-btn" onclick="event.stopPropagation(); playAlbum(${item.id}, '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}')">
+                                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+                            <button class="icon-btn" onclick="event.stopPropagation(); addAlbum(${item.id}, '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}')">
+                                <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            </button>
+                        `;
+                    } else if (currentFilter === 'artist') {
+                        clickAction = `searchArtist('${escapeQuotes(item.title)}')`;
+                        actionBtns = `
+                            <button class="icon-btn" onclick="event.stopPropagation(); searchArtist('${escapeQuotes(item.title)}')">
+                                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                            </button>
+                        `;
+                    }
+
                     resultsDiv.innerHTML += `
-                        <div class="list-item" onclick="playFromBackend('${item.url}', '${escapeQuotes(item.title)}', '${cover}')">
+                        <div class="list-item" onclick="${clickAction}">
                             <img src="${cover}" class="list-cover" onerror="this.src='https://via.placeholder.com/300?text=No+Cover'">
                             <div class="list-info">
                                 <div class="list-title">${item.title}</div>
-                                <div class="list-subtitle">YouTube Music</div>
+                                <div class="list-subtitle">${item.artist}</div>
                             </div>
-                            <div class="action-btns">
-                                <button class="icon-btn" onclick="event.stopPropagation(); playFromBackend('${item.url}', '${escapeQuotes(item.title)}', '${cover}')">
-                                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                </button>
-                                <button class="icon-btn" onclick="event.stopPropagation(); addSingle('${item.url}', '${escapeQuotes(item.title)}', 'YouTube', '${cover}')">
-                                    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                                </button>
-                            </div>
+                            <div class="action-btns">${actionBtns}</div>
                         </div>
                     `;
                 });
 
             } catch (e) {
-                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сервера. Убедитесь, что main.py запущен.</div>';
+                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сервера. Возможно, он просыпается (подождите 30 сек).</div>';
             }
         }
 
-        // --- ВОСПРОИЗВЕДЕНИЕ С БЭКЕНДА ---
-        function playFromBackend(videoUrl, title, cover) {
-            queue = [{ videoUrl: videoUrl, url: videoUrl, title: title, artist: 'YouTube', cover: cover }];
+        function playTrack(query, title, artist, cover, album) {
+            queue = [{ query, title, artist, cover, album }];
             currentTrackIndex = 0;
             loadTrack(0);
             isPlaying = true;
@@ -576,17 +605,63 @@
             openFullPlayer();
         }
 
-        // --- ДОБАВЛЕНИЕ В БИБЛИОТЕКУ ---
-        function addSingle(videoUrl, title, artist, cover) {
-            myTracks.push({ videoUrl, url: videoUrl, title, artist, cover });
+        function addSingle(query, title, artist, cover, album) {
+            myTracks.push({ query, title, artist, cover, album });
             renderLibrary();
             if (event && event.target) {
                 event.target.closest('button').style.background = '#34c759';
             }
         }
 
+        async function playAlbum(collectionId, title, artist, cover) {
+            const tracks = await fetchAlbumTracks(collectionId);
+            if (tracks && tracks.length > 0) {
+                queue = tracks;
+                currentTrackIndex = 0;
+                loadTrack(0);
+                isPlaying = true;
+                updatePlayStateUI();
+                openFullPlayer();
+            } else {
+                alert("Не удалось загрузить треки альбома");
+            }
+        }
+
+        async function addAlbum(collectionId, title, artist, cover) {
+            const tracks = await fetchAlbumTracks(collectionId);
+            if (tracks && tracks.length > 0) {
+                myAlbums.push({ title, artist, cover, tracks });
+                renderLibrary();
+                if (event && event.target) {
+                    event.target.closest('button').style.background = '#34c759';
+                }
+            }
+        }
+
+        async function fetchAlbumTracks(collectionId) {
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/album_tracks?collection_id=${collectionId}`);
+                const data = await res.json();
+                return data.tracks.map(t => ({
+                    query: t.query,
+                    title: t.title,
+                    artist: t.artist,
+                    cover: t.cover,
+                    album: t.album
+                }));
+            } catch(e) {
+                console.log(e);
+                return null;
+            }
+        }
+
+        function searchArtist(name) {
+            document.getElementById('search-input').value = name;
+            setFilter('song', document.querySelectorAll('.filter-btn')[0]);
+        }
+
         function escapeQuotes(str) {
-            return str.replace(/'/g, "\\'");
+            return String(str).replace(/'/g, "\\'");
         }
 
         window.onload = () => {
