@@ -253,18 +253,14 @@
             <div class="search-box">
                 <div class="search-input-wrapper">
                     <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                    <input type="text" id="search-input" placeholder="Трек, альбом или артист...">
-                </div>
-                <div class="filters">
-                    <button class="filter-btn active" onclick="setFilter('song', this)">Треки</button>
-                    <button class="filter-btn" onclick="setFilter('album', this)">Альбомы</button>
-                    <button class="filter-btn" onclick="setFilter('artist', this)">Артисты</button>
+                    <input type="text" id="search-input" placeholder="Поиск треков (полные версии)...">
                 </div>
             </div>
             <div id="search-results"></div>
         </div>
     </div>
 
+    <!-- МИНИ-ПЛЕЕР -->
     <div class="mini-player" id="mini-player" onclick="openFullPlayer()">
         <img src="" id="mini-cover" class="mini-cover">
         <div class="mini-info">
@@ -277,6 +273,7 @@
         </button>
     </div>
 
+    <!-- ПОЛНОЭКРАННЫЙ ПЛЕЕР -->
     <div class="full-player" id="full-player">
         <div id="player-bg"></div>
         <button class="close-player" onclick="closeFullPlayer()">
@@ -322,21 +319,18 @@
     <audio id="audio-player"></audio>
 
     <script>
+        // Ссылка на твой локальный сервер. 
+        // Если будешь выкладывать в интернет, замени на публичный IP/домен.
+        const BACKEND_URL = "http://127.0.0.1:8000"; 
+
         let myTracks = [];
         let myAlbums = [];
         let queue = [];    
         let currentTrackIndex = 0;
         let isPlaying = false;
-        let currentFilter = 'song';
         let searchTimeout = null;
 
         const audio = document.getElementById('audio-player');
-
-        // Получаем обложку в высоком разрешении (600x600)
-        function getHiResCover(url) {
-            if (!url) return 'https://via.placeholder.com/300?text=No+Cover';
-            return url.replace('100x100bb', '600x600bb').replace('100x100', '600x600');
-        }
 
         function switchTab(tabName, btn) {
             document.querySelectorAll('.screen').forEach(p => p.classList.remove('active'));
@@ -367,7 +361,7 @@
             const albumsList = document.getElementById('my-albums-list');
             albumsList.innerHTML = '';
             if (myAlbums.length === 0) {
-                albumsList.innerHTML = '<div class="empty-state">Здесь будут ваши альбомы</div>';
+                albumsList.innerHTML = '<div class="empty-state">Здесь будут ваши плейлисты/альбомы</div>';
             } else {
                 myAlbums.forEach((album, index) => {
                     albumsList.innerHTML += `
@@ -418,10 +412,22 @@
                 document.getElementById('player-bg').style.backgroundImage = `url('${track.cover}')`;
                 document.getElementById('player-title').textContent = track.title;
                 document.getElementById('player-artist').textContent = track.artist;
-                document.getElementById('player-album').textContent = track.album ? `${track.album} ${track.trackNumber ? '• Трек ' + track.trackNumber : ''}` : 'Сингл';
+                document.getElementById('player-album').textContent = track.album || 'Сингл';
 
-                audio.src = track.url;
-                if (isPlaying) audio.play().catch(e => console.log(e));
+                // ВАЖНО: Здесь мы формируем ссылку на наш бэкенд для стриминга
+                // Если у трека есть videoUrl (из поиска), мы просим сервер стримить его
+                if (track.videoUrl) {
+                    audio.src = `${BACKEND_URL}/api/stream?url=${encodeURIComponent(track.videoUrl)}`;
+                } else {
+                    audio.src = track.url; // Фоллбэк, если это локальный трек
+                }
+                
+                if (isPlaying) {
+                    // Небольшая задержка, чтобы браузер успел подгрузить поток с сервера
+                    setTimeout(() => {
+                        audio.play().catch(e => console.log("Ошибка воспроизведения:", e));
+                    }, 500);
+                }
             };
 
             const swipeArea = document.getElementById('swipe-area');
@@ -509,120 +515,60 @@
             else if (deltaY < -50) prevTrack();
         }, {passive: true});
 
-        // --- ПОИСК ---
+        // --- НОВЫЙ ПОИСК (ЧЕРЕЗ YT-DLP БЭКЕНД) ---
         document.getElementById('search-input').addEventListener('input', (e) => {
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(() => {
                 if (e.target.value.trim()) searchMusic(e.target.value.trim());
                 else document.getElementById('search-results').innerHTML = '';
-            }, 600);
+            }, 700); // Увеличил задержку до 0.7 сек, так как yt-dlp думает чуть дольше
         });
-
-        function setFilter(filter, btn) {
-            currentFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            const query = document.getElementById('search-input').value.trim();
-            if(query) searchMusic(query);
-        }
 
         async function searchMusic(query) {
             const resultsDiv = document.getElementById('search-results');
-            resultsDiv.innerHTML = '<div style="text-align:center; padding: 20px; color: rgba(255,255,255,0.5);">Поиск...</div>';
-
-            let entity = currentFilter; 
-            let attribute = '';
-            
-            // Атрибуты помогают API искать точнее
-            if (entity === 'song') attribute = '&attribute=songTerm';
-            if (entity === 'album') attribute = '&attribute=albumTerm';
-            if (entity === 'musicArtist') attribute = '&attribute=artistTerm';
+            resultsDiv.innerHTML = '<div style="text-align:center; padding: 20px; color: rgba(255,255,255,0.5);">Ищем на YouTube...</div>';
 
             try {
-                // country=US дает самую большую базу. limit=50 - максимум.
-                const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=${entity}${attribute}&media=music&limit=50&country=US`);
+                const res = await fetch(`${BACKEND_URL}/api/search?q=${encodeURIComponent(query)}`);
                 const data = await res.json();
                 
                 resultsDiv.innerHTML = '';
-                if (data.results.length === 0) {
+                if (!data.results || data.results.length === 0) {
                     resultsDiv.innerHTML = '<div class="empty-state">Ничего не найдено</div>';
                     return;
                 }
 
                 data.results.forEach(item => {
-                    if (entity === 'song' && !item.previewUrl) return;
-
-                    let cover = '';
-                    let title = '';
-                    let subtitle = '';
-                    let action = '';
-                    let clickAction = '';
-
-                    if (entity === 'song') {
-                        cover = getHiResCover(item.artworkUrl100);
-                        title = item.trackName;
-                        subtitle = item.artistName;
-                        clickAction = `previewTrack('${item.previewUrl}')`;
-                        action = `
+                    // YouTube отдает обложки вида hqdefault, можем попросить maxresdefault
+                    let cover = item.thumbnail ? item.thumbnail.replace('hqdefault', 'maxresdefault') : 'https://via.placeholder.com/300?text=No+Cover';
+                    
+                    resultsDiv.innerHTML += `
+                        <div class="list-item" onclick="playFromBackend('${item.url}', '${escapeQuotes(item.title)}', '${cover}')">
+                            <img src="${cover}" class="list-cover" onerror="this.src='https://via.placeholder.com/300?text=No+Cover'">
+                            <div class="list-info">
+                                <div class="list-title">${item.title}</div>
+                                <div class="list-subtitle">YouTube Music</div>
+                            </div>
                             <div class="action-btns">
-                                <button class="icon-btn" onclick="event.stopPropagation(); previewTrack('${item.previewUrl}')">
+                                <button class="icon-btn" onclick="event.stopPropagation(); playFromBackend('${item.url}', '${escapeQuotes(item.title)}', '${cover}')">
                                     <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                 </button>
-                                <button class="icon-btn" onclick="event.stopPropagation(); addSingle('${item.previewUrl}', '${escapeQuotes(item.trackName)}', '${escapeQuotes(item.artistName)}', '${cover}')">
+                                <button class="icon-btn" onclick="event.stopPropagation(); addSingle('${item.url}', '${escapeQuotes(item.title)}', 'YouTube', '${cover}')">
                                     <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
                                 </button>
                             </div>
-                        `;
-                    } else if (entity === 'album') {
-                        cover = getHiResCover(item.artworkUrl100);
-                        title = item.collectionName;
-                        // Проверяем, сингл это или альбом
-                        let type = item.trackCount <= 2 ? 'Сингл' : 'Альбом';
-                        subtitle = `${type} • ${item.artistName}`;
-                        clickAction = `addAlbum(${item.collectionId}, event.target)`; // Клик по строке тоже добавляет
-                        action = `
-                            <button class="icon-btn" onclick="event.stopPropagation(); addAlbum(${item.collectionId}, this)">
-                                <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                            </button>
-                        `;
-                    } else if (entity === 'musicArtist') {
-                        cover = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(item.artistName) + '&background=random&color=fff&size=200';
-                        title = item.artistName;
-                        subtitle = 'Артист';
-                        clickAction = `searchArtistSongs('${escapeQuotes(item.artistName)}')`;
-                        action = `
-                            <button class="icon-btn" onclick="event.stopPropagation(); searchArtistSongs('${escapeQuotes(item.artistName)}')">
-                                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                            </button>
-                        `;
-                    }
-
-                    resultsDiv.innerHTML += `
-                        <div class="list-item" onclick="${clickAction}">
-                            <img src="${cover}" class="list-cover ${entity === 'musicArtist' ? 'round' : ''}">
-                            <div class="list-info">
-                                <div class="list-title">${title}</div>
-                                <div class="list-subtitle">${subtitle}</div>
-                            </div>
-                            ${action}
                         </div>
                     `;
                 });
 
             } catch (e) {
-                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сети. Попробуйте еще раз.</div>';
+                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сервера. Убедитесь, что main.py запущен.</div>';
             }
         }
 
-        function searchArtistSongs(artistName) {
-            document.getElementById('search-input').value = artistName;
-            // Переключаем на вкладку Треки
-            setFilter('song', document.querySelectorAll('.filter-btn')[0]);
-        }
-
-        function previewTrack(url) {
-            if (!url) return;
-            queue = [{ url: url, title: 'Предпрослушивание', artist: '30 секунд', cover: 'https://via.placeholder.com/600?text=Preview' }];
+        // --- ВОСПРОИЗВЕДЕНИЕ С БЭКЕНДА ---
+        function playFromBackend(videoUrl, title, cover) {
+            queue = [{ videoUrl: videoUrl, url: videoUrl, title: title, artist: 'YouTube', cover: cover }];
             currentTrackIndex = 0;
             loadTrack(0);
             isPlaying = true;
@@ -630,50 +576,12 @@
             openFullPlayer();
         }
 
-        function addSingle(url, title, artist, cover) {
-            myTracks.push({ url, title, artist, cover });
+        // --- ДОБАВЛЕНИЕ В БИБЛИОТЕКУ ---
+        function addSingle(videoUrl, title, artist, cover) {
+            myTracks.push({ videoUrl, url: videoUrl, title, artist, cover });
             renderLibrary();
             if (event && event.target) {
                 event.target.closest('button').style.background = '#34c759';
-            }
-        }
-
-        async function addAlbum(collectionId, btnElement) {
-            // Защита от повторного нажатия
-            if (btnElement.disabled) return;
-            btnElement.disabled = true;
-            let originalHTML = btnElement.innerHTML;
-            btnElement.innerHTML = '...';
-
-            try {
-                const res = await fetch(`https://itunes.apple.com/lookup?id=${collectionId}&entity=song&country=US`);
-                const data = await res.json();
-                
-                const albumInfo = data.results[0];
-                const tracks = data.results.slice(1).filter(t => t.previewUrl).map(t => ({
-                    url: t.previewUrl,
-                    title: t.trackName,
-                    artist: t.artistName,
-                    cover: getHiResCover(t.artworkUrl100),
-                    album: t.collectionName,
-                    trackNumber: t.trackNumber
-                }));
-
-                if (tracks.length > 0) {
-                    myAlbums.push({
-                        title: albumInfo.collectionName,
-                        artist: albumInfo.artistName,
-                        cover: getHiResCover(albumInfo.artworkUrl100),
-                        tracks: tracks
-                    });
-                    renderLibrary();
-                    
-                    btnElement.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
-                    btnElement.style.background = '#34c759';
-                }
-            } catch(e) {
-                btnElement.innerHTML = originalHTML;
-                btnElement.disabled = false;
             }
         }
 
