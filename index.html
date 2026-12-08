@@ -33,7 +33,6 @@
             overflow: hidden;
         }
 
-        /* --- РАЗМЫТЫЙ ФОН --- */
         #bg-blur {
             position: fixed;
             top: -50px; left: -50px; width: calc(100% + 100px); height: calc(100% + 100px);
@@ -44,7 +43,6 @@
             transition: background-image 0.5s ease;
         }
 
-        /* --- ВКЛАДКИ СВЕРХУ --- */
         .tabs {
             display: flex;
             background: rgba(0,0,0,0.3);
@@ -65,16 +63,8 @@
         }
         .tab.active { color: var(--accent); }
 
-        /* --- КОНТЕНТ --- */
-        .main-content {
-            flex: 1;
-            overflow-y: auto;
-        }
-        .screen {
-            display: none;
-            padding: 20px;
-            animation: fadeIn 0.2s ease;
-        }
+        .main-content { flex: 1; overflow-y: auto; }
+        .screen { display: none; padding: 20px; animation: fadeIn 0.2s ease; }
         .screen.active { display: block; }
 
         @keyframes fadeIn {
@@ -82,7 +72,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* --- СПИСКИ --- */
         .list-item {
             display: flex;
             align-items: center;
@@ -94,8 +83,7 @@
         .list-item:active { background: rgba(255,255,255,0.05); }
 
         .list-cover {
-            width: 60px;
-            height: 60px;
+            width: 60px; height: 60px;
             border-radius: 6px;
             object-fit: cover;
             background: #333;
@@ -104,39 +92,12 @@
         }
         .list-cover.round { border-radius: 50%; }
 
-        .list-info {
-            flex: 1;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
+        .list-info { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+        .list-title { font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+        .list-subtitle { font-size: 0.85rem; color: var(--sub-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        .list-title {
-            font-size: 1rem;
-            font-weight: 600;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            margin-bottom: 4px;
-        }
-
-        .list-subtitle {
-            font-size: 0.85rem;
-            color: var(--sub-text);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        /* --- ПОИСК --- */
-        .search-box {
-            position: sticky;
-            top: 0;
-            background: transparent;
-            padding-bottom: 15px;
-            z-index: 10;
-        }
+        /* ПОИСК */
+        .search-box { position: sticky; top: 0; background: transparent; padding-bottom: 15px; z-index: 10; }
         .search-input-wrapper {
             background: rgba(255,255,255,0.15);
             border-radius: 10px;
@@ -144,28 +105,11 @@
             align-items: center;
             padding: 10px 15px;
         }
-        .search-input-wrapper svg {
-            width: 20px;
-            height: 20px;
-            fill: var(--sub-text);
-            margin-right: 10px;
-        }
-        .search-input-wrapper input {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1rem;
-            width: 100%;
-        }
+        .search-input-wrapper svg { width: 20px; height: 20px; fill: var(--sub-text); margin-right: 10px; }
+        .search-input-wrapper input { background: none; border: none; color: white; font-size: 1rem; width: 100%; }
         .search-input-wrapper input::placeholder { color: rgba(255,255,255,0.5); }
 
-        .filters {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
-            overflow-x: auto;
-            padding-bottom: 5px;
-        }
+        .filters { display: flex; gap: 10px; margin-top: 15px; overflow-x: auto; padding-bottom: 5px; }
         .filters::-webkit-scrollbar { display: none; }
         .filter-btn {
             background: rgba(255,255,255,0.1);
@@ -180,30 +124,22 @@
         }
         .filter-btn.active { background: var(--accent); color: #000; }
 
-        .action-btns {
-            display: flex;
-            gap: 10px;
-        }
+        .action-btns { display: flex; gap: 10px; }
         .icon-btn {
             background: rgba(255,255,255,0.15);
             border: none;
-            width: 32px;
-            height: 32px;
+            width: 32px; height: 32px;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: flex; align-items: center; justify-content: center;
             cursor: pointer;
         }
         .icon-btn svg { width: 16px; height: 16px; fill: white; }
         .icon-btn.play svg { margin-left: 2px; }
 
-        /* --- МИНИ-ПЛЕЕР --- */
+        /* МИНИ-ПЛЕЕР */
         .mini-player {
             position: fixed;
-            bottom: 10px;
-            left: 10px;
-            right: 10px;
+            bottom: 10px; left: 10px; right: 10px;
             background: rgba(40, 40, 40, 0.9);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
@@ -224,7 +160,7 @@
         .mini-play { background: none; border: none; padding: 5px; cursor: pointer; }
         .mini-play svg { width: 24px; height: 24px; fill: white; }
 
-        /* --- ПОЛНОЭКРАННЫЙ ПЛЕЕР --- */
+        /* ПОЛНОЭКРАННЫЙ ПЛЕЕР */
         .full-player {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -249,23 +185,10 @@
             transition: background-image 0.5s ease;
         }
 
-        .close-player {
-            align-self: flex-start;
-            background: none;
-            border: none;
-            padding: 10px;
-            cursor: pointer;
-        }
+        .close-player { align-self: flex-start; background: none; border: none; padding: 10px; cursor: pointer; }
         .close-player svg { width: 30px; height: 30px; fill: white; }
 
-        .player-swipe-area {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            touch-action: pan-y;
-        }
+        .player-swipe-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; touch-action: pan-y; }
 
         .player-art {
             width: 85vw; height: 85vw;
@@ -277,10 +200,7 @@
         }
         .player-art img { width: 100%; height: 100%; object-fit: cover; }
 
-        .player-info {
-            width: 100%; max-width: 350px;
-            text-align: left;
-        }
+        .player-info { width: 100%; max-width: 350px; text-align: left; }
         .p-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 5px; }
         .p-artist { font-size: 1.1rem; color: var(--sub-text); margin-bottom: 5px; }
         .p-album { font-size: 0.85rem; color: var(--sub-text); }
@@ -297,7 +217,6 @@
         .p-btn.play svg { width: 50px; height: 50px; }
         .p-btn.skip svg { width: 35px; height: 35px; }
 
-        /* Анимации свайпа */
         .swipe-up-out { animation: swipeUpOut 0.3s forwards; }
         .swipe-up-in { animation: swipeUpIn 0.3s forwards; }
         .swipe-down-out { animation: swipeDownOut 0.3s forwards; }
@@ -315,16 +234,13 @@
 
     <div id="bg-blur"></div>
 
-    <!-- ВКЛАДКИ -->
     <div class="tabs">
         <div class="tab active" id="tab-mine" onclick="switchTab('mine', this)">Моё</div>
         <div class="tab" id="tab-albums" onclick="switchTab('albums', this)">Альбомы</div>
         <div class="tab" id="tab-search" onclick="switchTab('search', this)">Поиск</div>
     </div>
 
-    <!-- КОНТЕНТ -->
     <div class="main-content">
-        
         <div class="screen active" id="pane-mine">
             <div id="my-tracks-list"></div>
         </div>
@@ -347,10 +263,8 @@
             </div>
             <div id="search-results"></div>
         </div>
-
     </div>
 
-    <!-- МИНИ-ПЛЕЕР -->
     <div class="mini-player" id="mini-player" onclick="openFullPlayer()">
         <img src="" id="mini-cover" class="mini-cover">
         <div class="mini-info">
@@ -363,10 +277,8 @@
         </button>
     </div>
 
-    <!-- ПОЛНОЭКРАННЫЙ ПЛЕЕР -->
     <div class="full-player" id="full-player">
         <div id="player-bg"></div>
-        
         <button class="close-player" onclick="closeFullPlayer()">
             <svg viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
         </button>
@@ -420,10 +332,9 @@
 
         const audio = document.getElementById('audio-player');
 
-        // Хелпер для получения обложки высокого разрешения (600x600)
+        // Получаем обложку в высоком разрешении (600x600)
         function getHiResCover(url) {
             if (!url) return 'https://via.placeholder.com/300?text=No+Cover';
-            // iTunes отдает ссылки вида .../100x100bb.jpg. Меняем на 600x600bb.jpg для Retina
             return url.replace('100x100bb', '600x600bb').replace('100x100', '600x600');
         }
 
@@ -620,10 +531,16 @@
             resultsDiv.innerHTML = '<div style="text-align:center; padding: 20px; color: rgba(255,255,255,0.5);">Поиск...</div>';
 
             let entity = currentFilter; 
+            let attribute = '';
+            
+            // Атрибуты помогают API искать точнее
+            if (entity === 'song') attribute = '&attribute=songTerm';
+            if (entity === 'album') attribute = '&attribute=albumTerm';
+            if (entity === 'musicArtist') attribute = '&attribute=artistTerm';
 
             try {
-                // limit=50 дает больше результатов, country=US дает самый полный каталог
-                const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=${entity}&media=music&limit=50&country=US`);
+                // country=US дает самую большую базу. limit=50 - максимум.
+                const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=${entity}${attribute}&media=music&limit=50&country=US`);
                 const data = await res.json();
                 
                 resultsDiv.innerHTML = '';
@@ -639,11 +556,13 @@
                     let title = '';
                     let subtitle = '';
                     let action = '';
+                    let clickAction = '';
 
                     if (entity === 'song') {
                         cover = getHiResCover(item.artworkUrl100);
                         title = item.trackName;
                         subtitle = item.artistName;
+                        clickAction = `previewTrack('${item.previewUrl}')`;
                         action = `
                             <div class="action-btns">
                                 <button class="icon-btn" onclick="event.stopPropagation(); previewTrack('${item.previewUrl}')">
@@ -657,7 +576,10 @@
                     } else if (entity === 'album') {
                         cover = getHiResCover(item.artworkUrl100);
                         title = item.collectionName;
-                        subtitle = item.artistName;
+                        // Проверяем, сингл это или альбом
+                        let type = item.trackCount <= 2 ? 'Сингл' : 'Альбом';
+                        subtitle = `${type} • ${item.artistName}`;
+                        clickAction = `addAlbum(${item.collectionId}, event.target)`; // Клик по строке тоже добавляет
                         action = `
                             <button class="icon-btn" onclick="event.stopPropagation(); addAlbum(${item.collectionId}, this)">
                                 <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
@@ -667,6 +589,7 @@
                         cover = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(item.artistName) + '&background=random&color=fff&size=200';
                         title = item.artistName;
                         subtitle = 'Артист';
+                        clickAction = `searchArtistSongs('${escapeQuotes(item.artistName)}')`;
                         action = `
                             <button class="icon-btn" onclick="event.stopPropagation(); searchArtistSongs('${escapeQuotes(item.artistName)}')">
                                 <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
@@ -675,9 +598,9 @@
                     }
 
                     resultsDiv.innerHTML += `
-                        <div class="list-item">
+                        <div class="list-item" onclick="${clickAction}">
                             <img src="${cover}" class="list-cover ${entity === 'musicArtist' ? 'round' : ''}">
-                            <div class="list-info" onclick="previewTrack('${item.previewUrl || ''}')">
+                            <div class="list-info">
                                 <div class="list-title">${title}</div>
                                 <div class="list-subtitle">${subtitle}</div>
                             </div>
@@ -693,6 +616,7 @@
 
         function searchArtistSongs(artistName) {
             document.getElementById('search-input').value = artistName;
+            // Переключаем на вкладку Треки
             setFilter('song', document.querySelectorAll('.filter-btn')[0]);
         }
 
@@ -709,11 +633,18 @@
         function addSingle(url, title, artist, cover) {
             myTracks.push({ url, title, artist, cover });
             renderLibrary();
-            event.target.closest('button').style.background = '#34c759';
+            if (event && event.target) {
+                event.target.closest('button').style.background = '#34c759';
+            }
         }
 
-        async function addAlbum(collectionId, btn) {
-            btn.innerHTML = '...';
+        async function addAlbum(collectionId, btnElement) {
+            // Защита от повторного нажатия
+            if (btnElement.disabled) return;
+            btnElement.disabled = true;
+            let originalHTML = btnElement.innerHTML;
+            btnElement.innerHTML = '...';
+
             try {
                 const res = await fetch(`https://itunes.apple.com/lookup?id=${collectionId}&entity=song&country=US`);
                 const data = await res.json();
@@ -736,11 +667,13 @@
                         tracks: tracks
                     });
                     renderLibrary();
-                    btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
-                    btn.style.background = '#34c759';
+                    
+                    btnElement.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+                    btnElement.style.background = '#34c759';
                 }
             } catch(e) {
-                btn.innerHTML = 'Err';
+                btnElement.innerHTML = originalHTML;
+                btnElement.disabled = false;
             }
         }
 
