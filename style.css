@@ -1,0 +1,224 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--tg-theme-bg-color, #ffffff);
+    color: var(--tg-theme-text-color, #000000);
+    padding: 0;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.player-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 28px;
+    color: var(--tg-theme-button-color, #3390ec);
+}
+
+.current-track {
+    background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.album-art {
+    margin: 20px 0;
+}
+
+.album-placeholder {
+    font-size: 80px;
+    opacity: 0.5;
+}
+
+.track-info h2 {
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+.track-info p {
+    color: var(--tg-theme-hint-color, #999999);
+    font-size: 14px;
+}
+
+.controls {
+    background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.progress-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.progress-container span {
+    font-size: 12px;
+    color: var(--tg-theme-hint-color, #999999);
+    min-width: 40px;
+}
+
+#progress-bar {
+    flex: 1;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.buttons button {
+    background: var(--tg-theme-button-color, #3390ec);
+    border: none;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.buttons button:active {
+    transform: scale(0.95);
+}
+
+#play-btn {
+    width: 70px;
+    height: 70px;
+    font-size: 28px;
+}
+
+.volume-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.volume-container span {
+    font-size: 20px;
+}
+
+#volume-bar {
+    flex: 1;
+}
+
+input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--tg-theme-hint-color, #d3d3d3);
+    outline: none;
+    -webkit-appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--tg-theme-button-color, #3390ec);
+    cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--tg-theme-button-color, #3390ec);
+    cursor: pointer;
+}
+
+.playlist {
+    margin-bottom: 20px;
+}
+
+.playlist h3 {
+    margin-bottom: 10px;
+    color: var(--tg-theme-text-color, #000000);
+}
+
+#playlist-items {
+    list-style: none;
+}
+
+#playlist-items li {
+    background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+    padding: 15px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#playlist-items li:hover {
+    background: var(--tg-theme-hint-color, #e0e0e0);
+}
+
+#playlist-items li.active {
+    background: var(--tg-theme-button-color, #3390ec);
+    color: white;
+}
+
+.track-title {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.track-artist {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.add-track {
+    background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.add-track input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--tg-theme-hint-color, #d3d3d3);
+    border-radius: 8px;
+    font-size: 14px;
+    background: var(--tg-theme-bg-color, #ffffff);
+    color: var(--tg-theme-text-color, #000000);
+}
+
+.add-track button {
+    width: 100%;
+    padding: 12px;
+    background: var(--tg-theme-button-color, #3390ec);
+    color: var(--tg-theme-button-text-color, #ffffff);
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.add-track button:active {
+    opacity: 0.8;
+}
