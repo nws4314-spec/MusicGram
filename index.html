@@ -319,7 +319,6 @@
         const audio = document.getElementById('audio-player');
         const loadingSpinner = document.getElementById('loading-spinner');
 
-        // --- ЛОГИКА СОХРАНЕНИЯ (LocalStorage) ---
         function saveLibrary() {
             localStorage.setItem('musicgram_tracks', JSON.stringify(myTracks));
         }
@@ -327,19 +326,18 @@
         function loadLibrary() {
             const savedTracks = localStorage.getItem('musicgram_tracks');
             if (savedTracks) {
-                try { myTracks = JSON.parse(savedTracks); } catch(e) { console.log("Ошибка чтения треков"); }
+                try { myTracks = JSON.parse(savedTracks); } catch(e) { console.log("Ошибка чтения"); }
             }
             renderLibrary();
         }
 
-        // --- ЛОГИКА ЗАПУСКА МУЗЫКИ ---
         function startPlayback() {
             let playPromise = audio.play();
             if (playPromise !== undefined) {
                 playPromise.then(() => {
                     loadingSpinner.style.display = 'none';
                 }).catch(e => {
-                    console.log("Браузер заблокировал play(), ждем клика", e);
+                    console.log("Браузер заблокировал play()", e);
                     isPlaying = false;
                     updatePlayStateUI();
                     loadingSpinner.style.display = 'none';
@@ -348,9 +346,7 @@
         }
 
         audio.addEventListener('canplay', () => {
-            if (isPlaying) {
-                startPlayback();
-            }
+            if (isPlaying) startPlayback();
         });
 
         function switchTab(tabName, btn) {
@@ -385,7 +381,6 @@
                 queue = [...myTracks];
                 currentTrackIndex = index;
             }
-            
             if (queue.length > 0) {
                 isPlaying = true;
                 loadTrack(currentTrackIndex);
@@ -412,7 +407,7 @@
                 document.getElementById('player-bg').style.backgroundImage = `url('${track.cover || ''}')`;
                 document.getElementById('player-title').textContent = track.title;
                 document.getElementById('player-artist').textContent = track.artist;
-                document.getElementById('player-album').textContent = track.album || 'Hitmo';
+                document.getElementById('player-album').textContent = track.album || 'SoundCloud';
 
                 loadingSpinner.style.display = 'block';
                 updatePlayStateUI();
@@ -421,7 +416,6 @@
                 audio.removeAttribute('src');
                 audio.load(); 
 
-                // ВАЖНО: Теперь мы передаем прямую ссылку (url) в параметр url нашего сервера
                 if (track.url) {
                     audio.src = `${BACKEND_URL}/api/stream?url=${encodeURIComponent(track.url)}`;
                 }
@@ -529,7 +523,6 @@
             resultsDiv.innerHTML = '<div style="text-align:center; padding: 20px; color: rgba(255,255,255,0.5);">Поиск...</div>';
 
             try {
-                // Запрашиваем только треки
                 const res = await fetch(`${BACKEND_URL}/api/search?q=${encodeURIComponent(query)}`);
                 const data = await res.json();
                 
@@ -542,13 +535,13 @@
                 data.results.forEach(item => {
                     let cover = item.cover || 'https://via.placeholder.com/300?text=No+Cover';
                     
-                    // Теперь у нас нет альбомов и артистов, все просто - это треки
-                    let clickAction = `playTrack('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')`;
+                    // ВАЖНО: Передаем item.url (ссылку на трек), а не текст запроса
+                    let clickAction = `playTrack('${escapeQuotes(item.url)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')`;
                     let actionBtns = `
-                        <button class="icon-btn" onclick="event.stopPropagation(); playTrack('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')">
+                        <button class="icon-btn" onclick="event.stopPropagation(); playTrack('${escapeQuotes(item.url)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')">
                             <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                         </button>
-                        <button class="icon-btn" onclick="event.stopPropagation(); addSingle('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')">
+                        <button class="icon-btn" onclick="event.stopPropagation(); addSingle('${escapeQuotes(item.url)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')">
                             <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
                         </button>
                     `;
@@ -580,7 +573,6 @@
         }
 
         function addSingle(url, title, artist, cover, album) {
-            // Проверка, чтобы не добавить дважды
             if (myTracks.some(t => t.url === url)) return;
             
             myTracks.push({ url, title, artist, cover, album });
@@ -596,7 +588,6 @@
             return String(str).replace(/'/g, "\\'");
         }
 
-        // При запуске приложения загружаем сохраненные данные
         window.onload = () => {
             if (window.Telegram && window.Telegram.WebApp) {
                 window.Telegram.WebApp.expand();
