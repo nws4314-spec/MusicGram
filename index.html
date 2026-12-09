@@ -135,7 +135,6 @@
         .icon-btn svg { width: 16px; height: 16px; fill: white; }
         .icon-btn.play svg { margin-left: 2px; }
 
-        /* Мини-плеер */
         .mini-player {
             position: fixed;
             bottom: 10px; left: 10px; right: 10px;
@@ -159,7 +158,6 @@
         .mini-play { background: none; border: none; padding: 5px; cursor: pointer; }
         .mini-play svg { width: 24px; height: 24px; fill: white; }
 
-        /* Полный плеер */
         .full-player {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -200,7 +198,6 @@
         }
         .player-art img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* Спиннер загрузки */
         .loading-spinner {
             position: absolute;
             top: 50%; left: 50%;
@@ -339,6 +336,7 @@
     <script>
         const BACKEND_URL = "https://uniquely-venerated-hermit.cloudpub.ru"; 
         
+        // Переменные для хранения
         let myTracks = [];
         let myAlbums = [];
         let queue = [];    
@@ -349,6 +347,46 @@
 
         const audio = document.getElementById('audio-player');
         const loadingSpinner = document.getElementById('loading-spinner');
+
+        // --- ЛОГИКА СОХРАНЕНИЯ (LocalStorage) ---
+        function saveLibrary() {
+            localStorage.setItem('musicgram_tracks', JSON.stringify(myTracks));
+            localStorage.setItem('musicgram_albums', JSON.stringify(myAlbums));
+        }
+
+        function loadLibrary() {
+            const savedTracks = localStorage.getItem('musicgram_tracks');
+            const savedAlbums = localStorage.getItem('musicgram_albums');
+            
+            if (savedTracks) {
+                try { myTracks = JSON.parse(savedTracks); } catch(e) { console.log("Ошибка чтения треков"); }
+            }
+            if (savedAlbums) {
+                try { myAlbums = JSON.parse(savedAlbums); } catch(e) { console.log("Ошибка чтения альбомов"); }
+            }
+            renderLibrary();
+        }
+
+        // --- ЛОГИКА ЗАПУСКА МУЗЫКИ ---
+        function startPlayback() {
+            let playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    loadingSpinner.style.display = 'none';
+                }).catch(e => {
+                    console.log("Браузер заблокировал play(), ждем клика", e);
+                    isPlaying = false;
+                    updatePlayStateUI();
+                    loadingSpinner.style.display = 'none';
+                });
+            }
+        }
+
+        audio.addEventListener('canplay', () => {
+            if (isPlaying) {
+                startPlayback();
+            }
+        });
 
         function switchTab(tabName, btn) {
             document.querySelectorAll('.screen').forEach(p => p.classList.remove('active'));
@@ -432,7 +470,9 @@
                 document.getElementById('player-artist').textContent = track.artist;
                 document.getElementById('player-album').textContent = track.album || 'Сингл';
 
-                // Очищаем старый источник, чтобы браузер не завис
+                loadingSpinner.style.display = 'block';
+                updatePlayStateUI();
+
                 audio.pause();
                 audio.removeAttribute('src');
                 audio.load(); 
@@ -441,21 +481,6 @@
                     audio.src = `${BACKEND_URL}/api/stream?q=${encodeURIComponent(track.query)}`;
                 } else {
                     audio.src = track.url; 
-                }
-                
-                // Показываем спиннер загрузки
-                loadingSpinner.style.display = 'block';
-
-                if (isPlaying) {
-                    let playPromise = audio.play();
-                    if (playPromise !== undefined) {
-                        playPromise.catch(e => {
-                            console.log("Автовоспроизведение заблокировано, нажмите Play", e);
-                            isPlaying = false;
-                            updatePlayStateUI();
-                            loadingSpinner.style.display = 'none';
-                        });
-                    }
                 }
             };
 
@@ -487,25 +512,24 @@
             if (isPlaying) {
                 audio.pause();
                 isPlaying = false;
+                updatePlayStateUI();
             } else {
-                audio.play().catch(e => console.log(e));
                 isPlaying = true;
+                startPlayback(); 
+                updatePlayStateUI();
             }
-            updatePlayStateUI();
         }
 
         function nextTrack() {
             if (queue.length === 0) return;
             isPlaying = true; 
             loadTrack(currentTrackIndex + 1, 'up');
-            updatePlayStateUI();
         }
 
         function prevTrack() {
             if (queue.length === 0) return;
             isPlaying = true;
             loadTrack(currentTrackIndex - 1, 'down');
-            updatePlayStateUI();
         }
 
         function updatePlayStateUI() {
@@ -522,11 +546,6 @@
                 document.getElementById('p-current-time').textContent = formatTime(audio.currentTime);
                 document.getElementById('p-duration').textContent = formatTime(audio.duration);
             }
-        });
-
-        // Скрываем спиннер, когда музыка пошла
-        audio.addEventListener('playing', () => {
-            loadingSpinner.style.display = 'none';
         });
 
         audio.addEventListener('ended', () => nextTrack());
@@ -648,6 +667,7 @@
 
         function addSingle(query, title, artist, cover, album) {
             myTracks.push({ query, title, artist, cover, album });
+            saveLibrary(); // Сохраняем в память
             renderLibrary();
             if (event && event.target) {
                 event.target.closest('button').style.background = '#34c759';
@@ -672,6 +692,7 @@
             const tracks = await fetchAlbumTracks(collectionId);
             if (tracks && tracks.length > 0) {
                 myAlbums.push({ title, artist, cover, tracks });
+                saveLibrary(); // Сохраняем в память
                 renderLibrary();
                 if (event && event.target) {
                     event.target.closest('button').style.background = '#34c759';
@@ -706,12 +727,13 @@
             return String(str).replace(/'/g, "\\'");
         }
 
+        // При запуске приложения загружаем сохраненные данные
         window.onload = () => {
             if (window.Telegram && window.Telegram.WebApp) {
                 window.Telegram.WebApp.expand();
                 window.Telegram.WebApp.setHeaderColor('#000000');
             }
-            renderLibrary();
+            loadLibrary(); // Загружаем треки и альбомы из памяти
         };
     </script>
 </body>
