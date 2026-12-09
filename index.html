@@ -90,7 +90,6 @@
             flex-shrink: 0;
             box-shadow: 0 2px 5px rgba(0,0,0,0.3);
         }
-        .list-cover.round { border-radius: 50%; }
 
         .list-info { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
         .list-title { font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
@@ -107,21 +106,6 @@
         .search-input-wrapper svg { width: 20px; height: 20px; fill: var(--sub-text); margin-right: 10px; }
         .search-input-wrapper input { background: none; border: none; color: white; font-size: 1rem; width: 100%; }
         .search-input-wrapper input::placeholder { color: rgba(255,255,255,0.5); }
-
-        .filters { display: flex; gap: 10px; margin-top: 15px; overflow-x: auto; padding-bottom: 5px; }
-        .filters::-webkit-scrollbar { display: none; }
-        .filter-btn {
-            background: rgba(255,255,255,0.1);
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            white-space: nowrap;
-            cursor: pointer;
-        }
-        .filter-btn.active { background: var(--accent); color: #000; }
 
         .action-btns { display: flex; gap: 10px; }
         .icon-btn {
@@ -247,7 +231,6 @@
 
     <div class="tabs">
         <div class="tab active" id="tab-mine" onclick="switchTab('mine', this)">Моё</div>
-        <div class="tab" id="tab-albums" onclick="switchTab('albums', this)">Альбомы</div>
         <div class="tab" id="tab-search" onclick="switchTab('search', this)">Поиск</div>
     </div>
 
@@ -256,20 +239,11 @@
             <div id="my-tracks-list"></div>
         </div>
 
-        <div class="screen" id="pane-albums">
-            <div id="my-albums-list"></div>
-        </div>
-
         <div class="screen" id="pane-search">
             <div class="search-box">
                 <div class="search-input-wrapper">
                     <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
                     <input type="text" id="search-input" placeholder="Поиск трека...">
-                </div>
-                <div class="filters">
-                    <button class="filter-btn active" onclick="setFilter('song', this)">Треки</button>
-                    <button class="filter-btn" onclick="setFilter('album', this)">Альбомы</button>
-                    <button class="filter-btn" onclick="setFilter('artist', this)">Артисты</button>
                 </div>
             </div>
             <div id="search-results"></div>
@@ -336,13 +310,10 @@
     <script>
         const BACKEND_URL = "https://uniquely-venerated-hermit.cloudpub.ru"; 
         
-        // Переменные для хранения
         let myTracks = [];
-        let myAlbums = [];
         let queue = [];    
         let currentTrackIndex = 0;
         let isPlaying = false;
-        let currentFilter = 'song'; 
         let searchTimeout = null;
 
         const audio = document.getElementById('audio-player');
@@ -351,18 +322,12 @@
         // --- ЛОГИКА СОХРАНЕНИЯ (LocalStorage) ---
         function saveLibrary() {
             localStorage.setItem('musicgram_tracks', JSON.stringify(myTracks));
-            localStorage.setItem('musicgram_albums', JSON.stringify(myAlbums));
         }
 
         function loadLibrary() {
             const savedTracks = localStorage.getItem('musicgram_tracks');
-            const savedAlbums = localStorage.getItem('musicgram_albums');
-            
             if (savedTracks) {
                 try { myTracks = JSON.parse(savedTracks); } catch(e) { console.log("Ошибка чтения треков"); }
-            }
-            if (savedAlbums) {
-                try { myAlbums = JSON.parse(savedAlbums); } catch(e) { console.log("Ошибка чтения альбомов"); }
             }
             renderLibrary();
         }
@@ -399,33 +364,15 @@
             const mineList = document.getElementById('my-tracks-list');
             mineList.innerHTML = '';
             if (myTracks.length === 0) {
-                mineList.innerHTML = '<div class="empty-state">Здесь будут ваши синглы</div>';
+                mineList.innerHTML = '<div class="empty-state">Здесь будут ваши сохраненные треки</div>';
             } else {
                 myTracks.forEach((track, index) => {
                     mineList.innerHTML += `
                         <div class="list-item" onclick="playFromLibrary('tracks', ${index})">
-                            <img src="${track.cover}" class="list-cover">
+                            <img src="${track.cover}" class="list-cover" onerror="this.src='https://via.placeholder.com/300?text=No+Cover'">
                             <div class="list-info">
                                 <div class="list-title">${track.title}</div>
                                 <div class="list-subtitle">${track.artist}</div>
-                            </div>
-                        </div>
-                    `;
-                });
-            }
-
-            const albumsList = document.getElementById('my-albums-list');
-            albumsList.innerHTML = '';
-            if (myAlbums.length === 0) {
-                albumsList.innerHTML = '<div class="empty-state">Здесь будут ваши альбомы</div>';
-            } else {
-                myAlbums.forEach((album, index) => {
-                    albumsList.innerHTML += `
-                        <div class="list-item" onclick="playFromLibrary('albums', ${index})">
-                            <img src="${album.cover}" class="list-cover">
-                            <div class="list-info">
-                                <div class="list-title">${album.title}</div>
-                                <div class="list-subtitle">${album.artist}</div>
                             </div>
                         </div>
                     `;
@@ -437,9 +384,6 @@
             if (type === 'tracks') {
                 queue = [...myTracks];
                 currentTrackIndex = index;
-            } else if (type === 'albums') {
-                queue = myAlbums[index].tracks;
-                currentTrackIndex = 0;
             }
             
             if (queue.length > 0) {
@@ -459,16 +403,16 @@
             const track = queue[currentTrackIndex];
 
             const updateDOM = () => {
-                document.getElementById('mini-cover').src = track.cover;
+                document.getElementById('mini-cover').src = track.cover || 'https://via.placeholder.com/300?text=No+Cover';
                 document.getElementById('mini-title').textContent = track.title;
                 document.getElementById('mini-artist').textContent = track.artist;
                 document.getElementById('mini-player').classList.add('active');
 
-                document.getElementById('player-cover').src = track.cover;
-                document.getElementById('player-bg').style.backgroundImage = `url('${track.cover}')`;
+                document.getElementById('player-cover').src = track.cover || 'https://via.placeholder.com/300?text=No+Cover';
+                document.getElementById('player-bg').style.backgroundImage = `url('${track.cover || ''}')`;
                 document.getElementById('player-title').textContent = track.title;
                 document.getElementById('player-artist').textContent = track.artist;
-                document.getElementById('player-album').textContent = track.album || 'Сингл';
+                document.getElementById('player-album').textContent = track.album || 'Hitmo';
 
                 loadingSpinner.style.display = 'block';
                 updatePlayStateUI();
@@ -477,10 +421,9 @@
                 audio.removeAttribute('src');
                 audio.load(); 
 
-                if (track.query) {
-                    audio.src = `${BACKEND_URL}/api/stream?q=${encodeURIComponent(track.query)}`;
-                } else {
-                    audio.src = track.url; 
+                // ВАЖНО: Теперь мы передаем прямую ссылку (url) в параметр url нашего сервера
+                if (track.url) {
+                    audio.src = `${BACKEND_URL}/api/stream?url=${encodeURIComponent(track.url)}`;
                 }
             };
 
@@ -581,21 +524,13 @@
             }, 700); 
         });
 
-        function setFilter(filter, btn) {
-            currentFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            
-            const query = document.getElementById('search-input').value.trim();
-            if(query) searchMusic(query);
-        }
-
         async function searchMusic(query) {
             const resultsDiv = document.getElementById('search-results');
             resultsDiv.innerHTML = '<div style="text-align:center; padding: 20px; color: rgba(255,255,255,0.5);">Поиск...</div>';
 
             try {
-                const res = await fetch(`${BACKEND_URL}/api/search?q=${encodeURIComponent(query)}&type=${currentFilter}`);
+                // Запрашиваем только треки
+                const res = await fetch(`${BACKEND_URL}/api/search?q=${encodeURIComponent(query)}`);
                 const data = await res.json();
                 
                 resultsDiv.innerHTML = '';
@@ -607,37 +542,16 @@
                 data.results.forEach(item => {
                     let cover = item.cover || 'https://via.placeholder.com/300?text=No+Cover';
                     
-                    let clickAction = '';
-                    let actionBtns = '';
-
-                    if (currentFilter === 'song') {
-                        clickAction = `playTrack('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')`;
-                        actionBtns = `
-                            <button class="icon-btn" onclick="event.stopPropagation(); playTrack('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')">
-                                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                            </button>
-                            <button class="icon-btn" onclick="event.stopPropagation(); addSingle('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')">
-                                <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                            </button>
-                        `;
-                    } else if (currentFilter === 'album') {
-                        clickAction = `playAlbum(${item.id}, '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}')`;
-                        actionBtns = `
-                            <button class="icon-btn" onclick="event.stopPropagation(); playAlbum(${item.id}, '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}')">
-                                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                            </button>
-                            <button class="icon-btn" onclick="event.stopPropagation(); addAlbum(${item.id}, '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}')">
-                                <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                            </button>
-                        `;
-                    } else if (currentFilter === 'artist') {
-                        clickAction = `searchArtist('${escapeQuotes(item.title)}')`;
-                        actionBtns = `
-                            <button class="icon-btn" onclick="event.stopPropagation(); searchArtist('${escapeQuotes(item.title)}')">
-                                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                            </button>
-                        `;
-                    }
+                    // Теперь у нас нет альбомов и артистов, все просто - это треки
+                    let clickAction = `playTrack('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')`;
+                    let actionBtns = `
+                        <button class="icon-btn" onclick="event.stopPropagation(); playTrack('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')">
+                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                        <button class="icon-btn" onclick="event.stopPropagation(); addSingle('${escapeQuotes(item.query)}', '${escapeQuotes(item.title)}', '${escapeQuotes(item.artist)}', '${cover}', '${escapeQuotes(item.album)}')">
+                            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                        </button>
+                    `;
 
                     resultsDiv.innerHTML += `
                         <div class="list-item" onclick="${clickAction}">
@@ -656,8 +570,8 @@
             }
         }
 
-        function playTrack(query, title, artist, cover, album) {
-            queue = [{ query, title, artist, cover, album }];
+        function playTrack(url, title, artist, cover, album) {
+            queue = [{ url, title, artist, cover, album }];
             currentTrackIndex = 0;
             isPlaying = true;
             loadTrack(0);
@@ -665,61 +579,16 @@
             openFullPlayer();
         }
 
-        function addSingle(query, title, artist, cover, album) {
-            myTracks.push({ query, title, artist, cover, album });
-            saveLibrary(); // Сохраняем в память
+        function addSingle(url, title, artist, cover, album) {
+            // Проверка, чтобы не добавить дважды
+            if (myTracks.some(t => t.url === url)) return;
+            
+            myTracks.push({ url, title, artist, cover, album });
+            saveLibrary(); 
             renderLibrary();
             if (event && event.target) {
                 event.target.closest('button').style.background = '#34c759';
             }
-        }
-
-        async function playAlbum(collectionId, title, artist, cover) {
-            const tracks = await fetchAlbumTracks(collectionId);
-            if (tracks && tracks.length > 0) {
-                queue = tracks;
-                currentTrackIndex = 0;
-                isPlaying = true;
-                loadTrack(0);
-                updatePlayStateUI();
-                openFullPlayer();
-            } else {
-                alert("Не удалось загрузить треки альбома");
-            }
-        }
-
-        async function addAlbum(collectionId, title, artist, cover) {
-            const tracks = await fetchAlbumTracks(collectionId);
-            if (tracks && tracks.length > 0) {
-                myAlbums.push({ title, artist, cover, tracks });
-                saveLibrary(); // Сохраняем в память
-                renderLibrary();
-                if (event && event.target) {
-                    event.target.closest('button').style.background = '#34c759';
-                }
-            }
-        }
-
-        async function fetchAlbumTracks(collectionId) {
-            try {
-                const res = await fetch(`${BACKEND_URL}/api/album_tracks?collection_id=${collectionId}`);
-                const data = await res.json();
-                return data.tracks.map(t => ({
-                    query: t.query,
-                    title: t.title,
-                    artist: t.artist,
-                    cover: t.cover,
-                    album: t.album
-                }));
-            } catch(e) {
-                console.log(e);
-                return null;
-            }
-        }
-
-        function searchArtist(name) {
-            document.getElementById('search-input').value = name;
-            setFilter('song', document.querySelectorAll('.filter-btn')[0]);
         }
 
         function escapeQuotes(str) {
@@ -733,7 +602,7 @@
                 window.Telegram.WebApp.expand();
                 window.Telegram.WebApp.setHeaderColor('#000000');
             }
-            loadLibrary(); // Загружаем треки и альбомы из памяти
+            loadLibrary(); 
         };
     </script>
 </body>
