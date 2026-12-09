@@ -135,6 +135,7 @@
         .icon-btn svg { width: 16px; height: 16px; fill: white; }
         .icon-btn.play svg { margin-left: 2px; }
 
+        /* Мини-плеер */
         .mini-player {
             position: fixed;
             bottom: 10px; left: 10px; right: 10px;
@@ -158,6 +159,7 @@
         .mini-play { background: none; border: none; padding: 5px; cursor: pointer; }
         .mini-play svg { width: 24px; height: 24px; fill: white; }
 
+        /* Полный плеер */
         .full-player {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -194,8 +196,23 @@
             box-shadow: 0 10px 40px rgba(0,0,0,0.6);
             overflow: hidden;
             margin-bottom: 30px;
+            position: relative;
         }
         .player-art img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Спиннер загрузки */
+        .loading-spinner {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px; height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: translate(-50%, -50%) rotate(0deg); } 100% { transform: translate(-50%, -50%) rotate(360deg); } }
 
         .player-info { width: 100%; max-width: 350px; text-align: left; }
         .p-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 5px; }
@@ -281,8 +298,9 @@
         </button>
 
         <div class="player-swipe-area" id="swipe-area">
-            <div class="player-art" id="player-art">
+            <div class="player-art">
                 <img src="" id="player-cover">
+                <div class="loading-spinner" id="loading-spinner"></div>
             </div>
             <div class="player-info">
                 <div class="p-title" id="player-title">Нет трека</div>
@@ -319,8 +337,7 @@
     <audio id="audio-player"></audio>
 
     <script>
-        // СЮДА ВСТАВЛЕНА ТВОЯ ССЫЛКА ОТ LOCALHOST.RUN
-        const BACKEND_URL = "https://uniquely-venerated-hermit.cloudpub.ru";
+        const BACKEND_URL = "https://uniquely-venerated-hermit.cloudpub.ru"; 
         
         let myTracks = [];
         let myAlbums = [];
@@ -331,6 +348,7 @@
         let searchTimeout = null;
 
         const audio = document.getElementById('audio-player');
+        const loadingSpinner = document.getElementById('loading-spinner');
 
         function switchTab(tabName, btn) {
             document.querySelectorAll('.screen').forEach(p => p.classList.remove('active'));
@@ -414,12 +432,20 @@
                 document.getElementById('player-artist').textContent = track.artist;
                 document.getElementById('player-album').textContent = track.album || 'Сингл';
 
+                // Очищаем старый источник, чтобы браузер не завис
+                audio.pause();
+                audio.removeAttribute('src');
+                audio.load(); 
+
                 if (track.query) {
                     audio.src = `${BACKEND_URL}/api/stream?q=${encodeURIComponent(track.query)}`;
                 } else {
                     audio.src = track.url; 
                 }
                 
+                // Показываем спиннер загрузки
+                loadingSpinner.style.display = 'block';
+
                 if (isPlaying) {
                     let playPromise = audio.play();
                     if (playPromise !== undefined) {
@@ -427,6 +453,7 @@
                             console.log("Автовоспроизведение заблокировано, нажмите Play", e);
                             isPlaying = false;
                             updatePlayStateUI();
+                            loadingSpinner.style.display = 'none';
                         });
                     }
                 }
@@ -495,6 +522,11 @@
                 document.getElementById('p-current-time').textContent = formatTime(audio.currentTime);
                 document.getElementById('p-duration').textContent = formatTime(audio.duration);
             }
+        });
+
+        // Скрываем спиннер, когда музыка пошла
+        audio.addEventListener('playing', () => {
+            loadingSpinner.style.display = 'none';
         });
 
         audio.addEventListener('ended', () => nextTrack());
@@ -601,7 +633,7 @@
                 });
 
             } catch (e) {
-                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сервера. Убедитесь, что терминал с туннелем и сервером открыт.</div>';
+                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сервера. Проверьте терминал.</div>';
             }
         }
 
