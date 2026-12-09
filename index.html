@@ -316,7 +316,7 @@
         </div>
     </div>
 
-    <audio id="audio-player"></audio>
+    <audio id="audio-player" crossorigin="anonymous"></audio>
 
     <script>
         const BACKEND_URL = "https://music-bot-api-cb7d.onrender.com"; 
@@ -415,7 +415,7 @@
 
                 if (track.query) {
                     audio.src = `${BACKEND_URL}/api/stream?q=${encodeURIComponent(track.query)}`;
-                    audio.load();
+                    audio.load(); 
                 } else {
                     audio.src = track.url; 
                     audio.load();
@@ -424,7 +424,7 @@
                 if (isPlaying) {
                     setTimeout(() => {
                         audio.play().catch(e => console.log("Play error:", e));
-                    }, 500);
+                    }, 1500);
                 }
             };
 
@@ -453,9 +453,13 @@
 
         function togglePlay() {
             if (queue.length === 0) return;
-            if (isPlaying) audio.pause();
-            else audio.play().catch(e => console.log(e));
-            isPlaying = !isPlaying;
+            if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+            } else {
+                audio.play().catch(e => console.log(e));
+                isPlaying = true;
+            }
             updatePlayStateUI();
         }
 
@@ -592,7 +596,7 @@
                 });
 
             } catch (e) {
-                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сервера. Возможно, он просыпается (подождите 30 сек).</div>';
+                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сервера. Подождите 30 сек (сервер просыпается).</div>';
             }
         }
 
@@ -661,6 +665,7 @@
         }
 
         function escapeQuotes(str) {
+            if (!str) return '';
             return String(str).replace(/'/g, "\\'");
         }
 
