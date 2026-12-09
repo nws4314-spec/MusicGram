@@ -316,10 +316,11 @@
         </div>
     </div>
 
-    <audio id="audio-player" crossorigin="anonymous"></audio>
+    <audio id="audio-player"></audio>
 
     <script>
-        const BACKEND_URL = "https://music-bot-api-cb7d.onrender.com"; 
+        // СЮДА ВСТАВЛЕНА ТВОЯ ССЫЛКА ОТ LOCALHOST.RUN
+        const BACKEND_URL = "https://ea15f319293f30.app.lhr.life"; 
         
         let myTracks = [];
         let myAlbums = [];
@@ -386,8 +387,8 @@
             }
             
             if (queue.length > 0) {
-                loadTrack(currentTrackIndex);
                 isPlaying = true;
+                loadTrack(currentTrackIndex);
                 updatePlayStateUI();
                 openFullPlayer();
             }
@@ -415,16 +416,19 @@
 
                 if (track.query) {
                     audio.src = `${BACKEND_URL}/api/stream?q=${encodeURIComponent(track.query)}`;
-                    audio.load(); 
                 } else {
                     audio.src = track.url; 
-                    audio.load();
                 }
                 
                 if (isPlaying) {
-                    setTimeout(() => {
-                        audio.play().catch(e => console.log("Play error:", e));
-                    }, 1500);
+                    let playPromise = audio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(e => {
+                            console.log("Автовоспроизведение заблокировано, нажмите Play", e);
+                            isPlaying = false;
+                            updatePlayStateUI();
+                        });
+                    }
                 }
             };
 
@@ -465,15 +469,15 @@
 
         function nextTrack() {
             if (queue.length === 0) return;
-            loadTrack(currentTrackIndex + 1, 'up');
             isPlaying = true; 
+            loadTrack(currentTrackIndex + 1, 'up');
             updatePlayStateUI();
         }
 
         function prevTrack() {
             if (queue.length === 0) return;
-            loadTrack(currentTrackIndex - 1, 'down');
             isPlaying = true;
+            loadTrack(currentTrackIndex - 1, 'down');
             updatePlayStateUI();
         }
 
@@ -494,6 +498,7 @@
         });
 
         audio.addEventListener('ended', () => nextTrack());
+        
         document.getElementById('p-bar').addEventListener('input', (e) => {
             audio.currentTime = (e.target.value / 100) * audio.duration;
         });
@@ -596,15 +601,15 @@
                 });
 
             } catch (e) {
-                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сервера. Подождите 30 сек (сервер просыпается).</div>';
+                resultsDiv.innerHTML = '<div class="empty-state">Ошибка сервера. Убедитесь, что терминал с туннелем и сервером открыт.</div>';
             }
         }
 
         function playTrack(query, title, artist, cover, album) {
             queue = [{ query, title, artist, cover, album }];
             currentTrackIndex = 0;
-            loadTrack(0);
             isPlaying = true;
+            loadTrack(0);
             updatePlayStateUI();
             openFullPlayer();
         }
@@ -622,8 +627,8 @@
             if (tracks && tracks.length > 0) {
                 queue = tracks;
                 currentTrackIndex = 0;
-                loadTrack(0);
                 isPlaying = true;
+                loadTrack(0);
                 updatePlayStateUI();
                 openFullPlayer();
             } else {
