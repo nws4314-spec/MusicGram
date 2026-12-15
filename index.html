@@ -96,6 +96,29 @@
         .list-title { font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
         .list-subtitle { font-size: 0.85rem; color: var(--sub-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+        /* Кнопка удаления */
+        .delete-btn {
+            background: rgba(255, 59, 48, 0.15);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .delete-btn:active {
+            background: rgba(255, 59, 48, 0.35);
+        }
+        .delete-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: #ff453a;
+        }
+
         .search-box { position: sticky; top: 0; background: transparent; padding-bottom: 15px; z-index: 10; }
         .search-input-wrapper {
             background: rgba(255,255,255,0.15);
@@ -413,6 +436,9 @@
                                 <div class="list-title">${track.title}</div>
                                 <div class="list-subtitle">${track.artist}</div>
                             </div>
+                            <button class="delete-btn" onclick="deleteTrack(${index}, event)">
+                                <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            </button>
                         </div>
                     `;
                 });
@@ -431,10 +457,28 @@
                                 <div class="list-title">${album.title}</div>
                                 <div class="list-subtitle">${album.artist}</div>
                             </div>
+                            <button class="delete-btn" onclick="deleteAlbum(${index}, event)">
+                                <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            </button>
                         </div>
                     `;
                 });
             }
+        }
+
+        // --- УДАЛЕНИЕ ТРЕКОВ И АЛЬБОМОВ ---
+        function deleteTrack(index, event) {
+            event.stopPropagation(); // Чтобы не запускалась музыка
+            myTracks.splice(index, 1);
+            saveLibrary();
+            renderLibrary();
+        }
+
+        function deleteAlbum(index, event) {
+            event.stopPropagation();
+            myAlbums.splice(index, 1);
+            saveLibrary();
+            renderLibrary();
         }
 
         function playFromLibrary(type, index) {
