@@ -13,6 +13,7 @@
             --text: #ffffff;
             --sub: rgba(255,255,255,0.55);
             --accent: #ff3b5c;
+            --accent2: #7b2ff7;
             --radius: 14px;
         }
         * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; outline:none; user-select:none; -webkit-user-select:none; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
@@ -33,7 +34,7 @@
         .screen.active { display:block; }
         @keyframes fadeIn { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
 
-        .section-title { font-size:1.25rem; font-weight:700; margin-bottom:12px; letter-spacing:-0.3px; }
+        .section-title { font-size:1.25rem; font-weight:700; margin-bottom:12px; letter-spacing:-0.3px; background:linear-gradient(90deg,#fff,#ffb3c1); -webkit-background-clip:text; background-clip:text; color:transparent; }
 
         .list-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); cursor:pointer; }
         .list-item:active { background:rgba(255,255,255,0.04); }
@@ -45,9 +46,9 @@
         .delete-btn { background:rgba(255,59,92,0.12); border:none; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
         .delete-btn svg { width:15px; height:15px; fill:var(--accent); }
 
-        .action-btns { display:flex; gap:8px; flex-shrink:0; }
-        .icon-btn { background:var(--panel); border:none; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#fff; border:1px solid rgba(255,255,255,0.06); }
-        .icon-btn svg { width:17px; height:17px; fill:currentColor; }
+        .action-btns { display:flex; gap:6px; flex-shrink:0; }
+        .icon-btn { background:var(--panel); border:none; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#fff; border:1px solid rgba(255,255,255,0.06); }
+        .icon-btn svg { width:16px; height:16px; fill:currentColor; }
 
         /* Mix hero card */
         .mix-hero { position:relative; border-radius:18px; padding:20px; margin-bottom:18px; overflow:hidden; background:linear-gradient(135deg, #ff3b5c 0%, #7b2ff7 55%, #1b1b2f 100%); box-shadow:0 12px 30px rgba(123,47,247,0.25); }
@@ -63,12 +64,13 @@
         .mix-hero button svg { width:15px; height:15px; fill:#111; }
 
         /* Bottom nav */
-        .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:54px; display:flex; background:rgba(11,11,14,0.92); backdrop-filter:blur(14px); border-top:1px solid rgba(255,255,255,0.06); z-index:100; }
-        .bottom-nav .tab { flex:1; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:0.78rem; color:var(--sub); cursor:pointer; }
+        .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:56px; display:flex; background:rgba(11,11,14,0.94); backdrop-filter:blur(14px); border-top:1px solid rgba(255,255,255,0.06); z-index:100; }
+        .bottom-nav .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:600; font-size:0.68rem; color:var(--sub); cursor:pointer; gap:2px; }
+        .bottom-nav .tab svg { width:19px; height:19px; fill:currentColor; }
         .bottom-nav .tab.active { color:#fff; }
 
         /* Mini player */
-        .mini-player { position:fixed; bottom:58px; left:8px; right:8px; background:rgba(22,22,26,0.95); backdrop-filter:blur(16px); border-radius:14px; display:none; align-items:center; padding:8px 10px; gap:10px; box-shadow:0 8px 24px rgba(0,0,0,0.5); z-index:110; border:1px solid rgba(255,255,255,0.07); }
+        .mini-player { position:fixed; bottom:60px; left:8px; right:8px; background:rgba(22,22,26,0.95); backdrop-filter:blur(16px); border-radius:14px; display:none; align-items:center; padding:8px 10px; gap:10px; box-shadow:0 8px 24px rgba(0,0,0,0.5); z-index:110; border:1px solid rgba(255,255,255,0.07); }
         .mini-player.active { display:flex; }
         body.full-open .mini-player { display:none; }
         .mini-cover { width:40px; height:40px; border-radius:8px; object-fit:cover; background:#333; }
@@ -79,85 +81,78 @@
         .mini-play svg { width:22px; height:22px; fill:currentColor; }
 
         /* Full player */
-        .full-player { position:fixed; inset:0; background:#0b0b0e; z-index:200; display:flex; flex-direction:column; padding:16px 18px 20px 18px; transform:translateY(100%); transition:transform 0.28s cubic-bezier(0.25,1,0.5,1); overflow-y:auto; }
+        .full-player { position:fixed; inset:0; background:#0b0b0e; z-index:200; display:flex; flex-direction:column; padding:14px 18px 14px 18px; transform:translateY(100%); transition:transform 0.28s cubic-bezier(0.25,1,0.5,1); overflow:hidden; overscroll-behavior:contain; }
         .full-player.active { transform:translateY(0); }
         #player-bg { position:absolute; inset:-50px; background-size:cover; background-position:center; filter:blur(55px) brightness(0.25); z-index:-1; transition:background-image 0.5s ease; }
-        .player-top-row { display:flex; justify-content:space-between; align-items:center; flex-shrink:0; z-index:2; }
+        .player-top-row { display:flex; justify-content:space-between; align-items:center; flex-shrink:0; z-index:2; margin-bottom:2px; }
+        .top-actions { display:flex; gap:8px; }
         .close-player { background:none; border:none; padding:4px; cursor:pointer; color:#fff; }
         .close-player svg { width:26px; height:26px; fill:currentColor; }
 
         .fp-portrait { display:flex; flex-direction:column; align-items:center; flex:1; }
-        .player-carousel { position:relative; width:100%; display:flex; justify-content:center; align-items:center; height:56vw; max-height:230px; margin-top:6px; flex-shrink:0; }
-        .car-img { position:absolute; width:52vw; height:52vw; max-width:205px; max-height:205px; border-radius:14px; object-fit:cover; box-shadow:0 12px 35px rgba(0,0,0,0.6); transition:all 0.3s ease; background:#222; }
+        .player-carousel { position:relative; width:100%; display:flex; justify-content:center; align-items:center; height:52vw; max-height:210px; margin-top:4px; flex-shrink:0; }
+        .car-img { position:absolute; width:48vw; height:48vw; max-width:190px; max-height:190px; border-radius:14px; object-fit:cover; box-shadow:0 12px 35px rgba(0,0,0,0.6); transition:all 0.3s ease; background:#222; }
         .car-img.prev { transform:translateX(-62%) scale(0.78); opacity:0.45; filter:brightness(0.6); }
         .car-img.next { transform:translateX(62%) scale(0.78); opacity:0.45; filter:brightness(0.6); }
         .car-img.curr { transform:translateX(0) scale(1); opacity:1; z-index:2; }
         .loading-spinner { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:32px; height:32px; border:4px solid rgba(255,255,255,0.25); border-top:4px solid #fff; border-radius:50%; animation:spin 1s linear infinite; display:none; z-index:3; }
         @keyframes spin { 0%{transform:translate(-50%,-50%) rotate(0deg);} 100%{transform:translate(-50%,-50%) rotate(360deg);} }
 
-        .player-info { width:100%; max-width:380px; text-align:left; margin-top:10px; flex-shrink:0; }
-        .p-title { font-size:1.15rem; font-weight:700; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .p-artist { font-size:0.9rem; color:#ff5c7a; font-weight:600; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:inline-block; max-width:100%; }
-        .p-album { font-size:0.76rem; color:var(--sub); margin-top:2px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .player-right-col { display:flex; flex-direction:column; align-items:center; width:100%; flex:1; overflow:hidden; }
+        .player-info { width:100%; max-width:380px; text-align:left; margin-top:12px; margin-bottom:10px; flex-shrink:0; }
+        .p-title { font-size:1.12rem; font-weight:700; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .p-artist { font-size:0.88rem; color:#ff5c7a; font-weight:600; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:inline-block; max-width:100%; }
+        .p-album { font-size:0.74rem; color:var(--sub); margin-top:3px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-        .p-progress { width:100%; max-width:380px; margin:12px 0 6px 0; flex-shrink:0; }
-        .p-time { display:flex; justify-content:space-between; font-size:0.7rem; color:var(--sub); margin-bottom:5px; }
+        .p-progress { width:100%; max-width:380px; margin:16px 0 14px 0; flex-shrink:0; }
+        .p-time { display:flex; justify-content:space-between; font-size:0.7rem; color:var(--sub); margin-bottom:6px; }
         .p-bar-container { position:relative; height:4px; background:rgba(255,255,255,0.16); border-radius:2px; }
         .p-fill { position:absolute; top:0; left:0; height:100%; background:#fff; border-radius:2px; width:0%; pointer-events:none; }
         .p-bar-container input { position:absolute; top:-10px; left:0; width:100%; height:24px; opacity:0; z-index:2; }
 
-        .volume-container { display:flex; align-items:center; gap:8px; width:100%; max-width:380px; margin-bottom:10px; flex-shrink:0; }
+        .volume-container { display:flex; align-items:center; gap:8px; width:100%; max-width:380px; margin-bottom:16px; flex-shrink:0; }
         .volume-container svg { width:18px; height:18px; fill:#fff; flex-shrink:0; }
         .volume-container input { flex:1; accent-color:#fff; }
 
-        .p-controls { display:flex; justify-content:center; align-items:center; gap:24px; margin-bottom:10px; flex-shrink:0; }
+        .p-controls { display:flex; justify-content:center; align-items:center; gap:24px; margin-bottom:14px; flex-shrink:0; }
         .p-btn { background:none; border:none; cursor:pointer; color:#fff; display:flex; align-items:center; justify-content:center; }
         .p-btn svg { fill:currentColor; }
-        .p-btn.play svg { width:44px; height:44px; }
-        .p-btn.skip svg { width:28px; height:28px; }
+        .p-btn.play svg { width:42px; height:42px; }
+        .p-btn.skip svg { width:27px; height:27px; }
         .p-btn.small { color:rgba(255,255,255,0.45); }
         .p-btn.small svg { width:21px; height:21px; }
         .p-btn.small.active { color:var(--accent); }
 
-        .extra-btns { display:flex; gap:14px; justify-content:center; margin-bottom:8px; flex-shrink:0; }
-        .save-playlist-btn { width:100%; max-width:380px; margin:0 auto 8px auto; background:var(--panel); border:1px solid rgba(255,255,255,0.06); color:#fff; padding:8px 10px; border-radius:10px; font-size:0.78rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; flex-shrink:0; }
-        .save-playlist-btn svg { width:15px; height:15px; fill:currentColor; }
+        .sub-controls { display:flex; justify-content:center; gap:12px; margin-bottom:10px; flex-shrink:0; }
+        .sub-btn { background:var(--panel); border:1px solid rgba(255,255,255,0.07); color:#fff; border-radius:10px; padding:8px 14px; font-size:0.78rem; font-weight:600; display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+        .sub-btn svg { width:16px; height:16px; fill:currentColor; }
 
-        .playlist-panel { max-height:110px; overflow-y:auto; border-top:1px solid rgba(255,255,255,0.06); padding-top:6px; margin-top:2px; flex-shrink:0; }
+        .playlist-panel { width:100%; max-width:380px; max-height:96px; overflow-y:auto; border-top:1px solid rgba(255,255,255,0.06); padding-top:6px; margin-top:4px; flex-shrink:0; touch-action:auto; -webkit-overflow-scrolling:touch; }
         .playlist-panel .list-item { padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
         .playlist-panel .list-title { font-size:0.78rem; margin-bottom:1px; }
         .playlist-panel .list-subtitle { font-size:0.68rem; }
 
         /* LANDSCAPE LAYOUT */
         @media (orientation: landscape) {
-            .full-player.active {
-                display: grid;
-                grid-template-columns: 1fr 1.1fr;
-                grid-template-rows: auto 1fr;
-                gap: 10px 24px;
-                padding: 12px 24px;
-                overflow: hidden;
-            }
-            .player-top-row { grid-column: 1 / -1; height: 32px; }
-            .fp-portrait { display: contents; }
-            .player-carousel { grid-column: 1; grid-row: 2; height: 100%; max-height: none; align-self: center; }
-            .car-img { width: 42vh; height: 42vh; max-width: 280px; max-height: 280px; }
-            .car-img.prev { transform: translateX(-55%) scale(0.76); }
-            .car-img.next { transform: translateX(55%) scale(0.76); }
-            .player-right-col { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; justify-content: center; overflow-y: auto; }
-            .player-info { margin-top: 0; max-width: none; }
-            .p-title { font-size: 1.3rem; }
-            .p-progress, .volume-container, .save-playlist-btn { max-width: none; }
-            .playlist-panel { max-height: 70px; }
+            .full-player.active { display:grid; grid-template-columns:1fr 1.1fr; grid-template-rows:auto 1fr; gap:10px 24px; padding:12px 24px; overflow:hidden; }
+            .player-top-row { grid-column:1 / -1; height:32px; }
+            .fp-portrait { display:contents; }
+            .player-carousel { grid-column:1; grid-row:2; height:100%; max-height:none; align-self:center; }
+            .car-img { width:42vh; height:42vh; max-width:260px; max-height:260px; }
+            .car-img.prev { transform:translateX(-55%) scale(0.76); }
+            .car-img.next { transform:translateX(55%) scale(0.76); }
+            .player-right-col { grid-column:2; grid-row:2; display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+            .player-info { margin-top:0; max-width:none; }
+            .p-title { font-size:1.25rem; }
+            .p-progress, .volume-container { max-width:none; }
+            .playlist-panel { max-height:64px; }
         }
-
-        .player-right-col { display:flex; flex-direction:column; align-items:center; width:100%; flex:1; }
 
         /* Artist & Album pages */
         .overlay-page { position:fixed; inset:0; background:#0b0b0e; z-index:260; display:none; flex-direction:column; }
         .overlay-page.active { display:flex; }
         #album-page { z-index:270; }
-        .overlay-header { display:flex; align-items:center; gap:12px; padding:12px 16px; background:rgba(255,255,255,0.03); border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0; }
+        .overlay-header { display:flex; align-items:center; gap:12px; padding:12px 16px; background:linear-gradient(180deg, rgba(123,47,247,0.18), rgba(11,11,14,0.4)); border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0; }
         .overlay-header button { background:none; border:none; color:#fff; cursor:pointer; display:flex; align-items:center; }
         .overlay-header svg { width:22px; height:22px; fill:#fff; }
         .overlay-title { font-size:1rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -177,17 +172,25 @@
         .toast.show { opacity:1; }
         .empty-state { text-align:center; color:var(--sub); margin-top:40px; font-size:0.88rem; }
 
-        /* ===== 2.1 ROOM CSS ===== */
-        .room-modal { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:350; display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
-        .room-modal.active { display:flex; }
-        .room-card { background:#1a1a1f; border-radius:18px; padding:22px; width:100%; max-width:380px; text-align:center; border:1px solid rgba(255,255,255,0.08); }
-        .room-card h3 { font-size:1.1rem; margin-bottom:10px; }
+        /* ROOM & PLAYLIST MODALS */
+        .room-modal, .playlist-modal { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:350; display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
+        .room-modal.active, .playlist-modal.active { display:flex; }
+        .room-card, .playlist-card { background:#1a1a1f; border-radius:18px; padding:22px; width:100%; max-width:380px; text-align:center; border:1px solid rgba(255,255,255,0.08); box-shadow:0 20px 50px rgba(0,0,0,0.5); }
+        .room-card h3, .playlist-card h3 { font-size:1.1rem; margin-bottom:10px; }
         .room-card p { font-size:0.82rem; color:var(--sub); margin-bottom:14px; }
         .room-link { background:rgba(255,255,255,0.08); border-radius:10px; padding:10px; font-size:0.78rem; word-break:break-all; margin-bottom:12px; color:#cfcfd6; }
-        .room-card button { width:100%; padding:10px; border-radius:10px; border:none; background:#fff; color:#111; font-weight:700; margin-bottom:8px; cursor:pointer; }
-        .room-card button.secondary { background:rgba(255,255,255,0.12); color:#fff; }
+        .room-card button, .playlist-card button { width:100%; padding:10px; border-radius:10px; border:none; background:#fff; color:#111; font-weight:700; margin-bottom:8px; cursor:pointer; }
+        .room-card button.secondary, .playlist-card button.secondary { background:rgba(255,255,255,0.12); color:#fff; }
         .room-badge { position:fixed; top:12px; right:12px; background:rgba(0,0,0,0.72); color:#fff; font-size:0.72rem; padding:6px 10px; border-radius:20px; z-index:250; display:none; border:1px solid rgba(255,255,255,0.15); }
         .room-badge.show { display:block; }
+
+        .playlist-options { max-height:260px; overflow-y:auto; margin-bottom:12px; text-align:left; }
+        .playlist-option { display:flex; align-items:center; gap:10px; padding:8px; border-radius:10px; cursor:pointer; border:1px solid transparent; }
+        .playlist-option:active { background:rgba(255,255,255,0.08); }
+        .playlist-option img { width:40px; height:40px; border-radius:8px; object-fit:cover; background:#333; }
+        .playlist-option-info { flex:1; overflow:hidden; }
+        .playlist-option-title { font-size:0.88rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .playlist-option-count { font-size:0.72rem; color:var(--sub); }
     </style>
 </head>
 <body>
@@ -209,6 +212,10 @@
         </div>
         <div class="screen" id="pane-playlists">
             <div class="section-title">Плейлисты</div>
+            <button class="sub-btn" style="width:100%;justify-content:center;margin-bottom:12px;" onclick="saveQueueAsPlaylist()">
+                <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
+                Сохранить текущую очередь как плейлист
+            </button>
             <div id="playlists-list"></div>
         </div>
         <div class="screen" id="pane-mix">
@@ -244,9 +251,18 @@
     </div>
 
     <div class="bottom-nav" id="bottom-nav">
-        <div class="tab active" data-tab="loved" onclick="switchBottomTab('loved', this)">Любимое</div>
-        <div class="tab" data-tab="playlists" onclick="switchBottomTab('playlists', this)">Плейлисты</div>
-        <div class="tab" data-tab="mix" onclick="switchBottomTab('mix', this)">Микс</div>
+        <div class="tab active" data-tab="loved" onclick="switchBottomTab('loved', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <span>Любимое</span>
+        </div>
+        <div class="tab" data-tab="playlists" onclick="switchBottomTab('playlists', this)">
+            <svg viewBox="0 0 24 24"><path d="M3 10h11v2H3zm0-4h11v2H3zm0 8h7v2H3zm13-1v8l6-4z"/></svg>
+            <span>Плейлисты</span>
+        </div>
+        <div class="tab" data-tab="mix" onclick="switchBottomTab('mix', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            <span>Микс</span>
+        </div>
     </div>
 
     <!-- Full Player -->
@@ -256,9 +272,17 @@
             <button class="close-player" onclick="closeFullPlayer()">
                 <svg viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
             </button>
-            <button class="close-player" onclick="openCurrentArtist()">
-                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-            </button>
+            <div class="top-actions">
+                <button class="icon-btn" onclick="sendToTelegram()" title="Отправить в чат">
+                    <svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+                </button>
+                <button class="icon-btn" onclick="shareInline()" title="Поделиться">
+                    <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+                </button>
+                <button class="icon-btn" onclick="startRoom()" title="Совместное прослушивание">
+                    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                </button>
+            </div>
         </div>
 
         <div class="fp-portrait">
@@ -295,6 +319,9 @@
             </div>
 
             <div class="p-controls">
+                <button class="p-btn small" id="shuffle-btn" onclick="toggleShuffle()">
+                    <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+                </button>
                 <button class="p-btn skip" onclick="prevTrack()">
                     <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                 </button>
@@ -305,33 +332,21 @@
                 <button class="p-btn skip" onclick="nextTrack()">
                     <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                 </button>
-            </div>
-
-            <div class="p-controls" style="gap:28px; margin-bottom:8px;">
-                <button class="p-btn small" id="shuffle-btn" onclick="toggleShuffle()">
-                    <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
-                </button>
                 <button class="p-btn small" id="repeat-btn" onclick="toggleRepeat()">
                     <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
                 </button>
-                <button class="p-btn small" onclick="showLyrics()" title="Текст">
-                    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
-                </button>
-                <button class="p-btn small" onclick="sendToTelegram()" title="В чат">
-                    <svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
-                </button>
-                <button class="p-btn small" onclick="shareInline()" title="Поделиться">
-                    <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
-                </button>
-                <button class="p-btn small" onclick="startRoom()" title="Совместное прослушивание">
-                    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-                </button>
             </div>
 
-            <button class="save-playlist-btn" onclick="saveQueueAsPlaylist()">
-                <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
-                Сохранить очередь как плейлист
-            </button>
+            <div class="sub-controls">
+                <button class="sub-btn" onclick="showLyrics()">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                    Текст
+                </button>
+                <button class="sub-btn" onclick="openAddToPlaylistCurrent()">
+                    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    В плейлист
+                </button>
+            </div>
 
             <div class="playlist-panel" id="playlist-panel"></div>
         </div>
@@ -367,9 +382,8 @@
         <div class="lyrics-content" id="lyrics-content"></div>
     </div>
 
-    <!-- ===== 2.2 ROOM HTML ===== -->
+    <!-- Room Modal -->
     <div class="room-badge" id="room-badge"></div>
-
     <div class="room-modal" id="room-modal">
         <div class="room-card">
             <h3>Совместное прослушивание</h3>
@@ -381,11 +395,22 @@
         </div>
     </div>
 
+    <!-- Playlist Modal -->
+    <div class="playlist-modal" id="playlist-modal">
+        <div class="playlist-card">
+            <h3>Добавить в плейлист</h3>
+            <div class="playlist-options" id="playlist-options"></div>
+            <button onclick="createPlaylistWithPending()">＋ Создать новый плейлист</button>
+            <button class="secondary" onclick="closePlaylistModal()">Отмена</button>
+        </div>
+    </div>
+
     <div class="toast" id="toast"></div>
     <audio id="audio-player" preload="auto"></audio>
 
     <script>
         const BACKEND_URL = "https://uniquely-venerated-hermit.cloudpub.ru";
+        window.BOT_USERNAME_FRONT = "";
 
         let myTracks = [];
         let myPlaylists = [];
@@ -400,6 +425,7 @@
         let mixCache = [];
         let searchTimeout = null;
         let lastMainTab = 'loved';
+        let pendingTrackForPlaylist = null;
 
         const audio = document.getElementById('audio-player');
         const loadingSpinner = document.getElementById('loading-spinner');
@@ -443,6 +469,7 @@
                 const r = await fetch(`${BACKEND_URL}/api/status`);
                 if (!r.ok) throw new Error('no status');
                 const s = await r.json();
+                window.BOT_USERNAME_FRONT = s.bot_username || "";
                 if (s.engine !== 'yandex-full') {
                     showBanner('На сервере старый бэкенд. Перезапусти main.py');
                 } else if (!s.yandex_ready) {
@@ -486,9 +513,14 @@
                             <div class="list-title">${t.title}</div>
                             <div class="list-subtitle">${t.artist}</div>
                         </div>
-                        <button class="delete-btn" onclick="deleteLoved(${i}, event)">
-                            <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-                        </button>
+                        <div class="action-btns">
+                            <button class="icon-btn" onclick="event.stopPropagation(); openAddToPlaylistFromCache('loved', ${i}, event)" title="В плейлист">
+                                <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            </button>
+                            <button class="delete-btn" onclick="deleteLoved(${i}, event)">
+                                <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            </button>
+                        </div>
                     </div>`;
             });
         }
@@ -504,7 +536,7 @@
             const div = document.getElementById('playlists-list');
             div.innerHTML = '';
             if (myPlaylists.length === 0) {
-                div.innerHTML = '<div class="empty-state">Нет плейлистов. Сохрани очередь в плеере.</div>';
+                div.innerHTML = '<div class="empty-state">Нет плейлистов. Добавь трек в плейлист из поиска или плеера.</div>';
                 return;
             }
             myPlaylists.forEach((pl, i) => {
@@ -544,6 +576,7 @@
             if (!name) return;
             myPlaylists.push({ name, tracks: [...queue] });
             saveState();
+            renderPlaylists();
             toast('Плейлист сохранён');
         }
 
@@ -563,8 +596,11 @@
                             <div class="list-subtitle">${t.artist}</div>
                         </div>
                         <div class="action-btns">
-                            <button class="icon-btn" onclick="event.stopPropagation(); addMixToLoved(${i}, event)">
+                            <button class="icon-btn" onclick="event.stopPropagation(); openAddToPlaylistFromCache('mix', ${i}, event)">
                                 <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            </button>
+                            <button class="icon-btn" onclick="event.stopPropagation(); addMixToLoved(${i}, event)">
+                                <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             </button>
                         </div>
                     </div>`;
@@ -637,7 +673,6 @@
                 document.getElementById('mini-artist').textContent = track.artist;
                 document.getElementById('mini-player').classList.add('active');
 
-                // Carousel
                 document.getElementById('car-curr').src = cover;
                 const prevT = queue[(index - 1 + queue.length) % queue.length];
                 const nextT = queue[(index + 1) % queue.length];
@@ -663,15 +698,8 @@
             };
 
             if (dir === 'up' || dir === 'down') {
-                const carousel = document.getElementById('swipe-area');
-                carousel.style.opacity = '0.4';
-                carousel.style.transform = dir === 'up' ? 'translateY(-12px)' : 'translateY(12px)';
-                setTimeout(() => {
-                    updateDOM();
-                    carousel.style.opacity = '1';
-                    carousel.style.transform = 'translateY(0)';
-                    sendRoomState();
-                }, 180);
+                updateDOM();
+                sendRoomState();
             } else {
                 updateDOM();
                 sendRoomState();
@@ -815,14 +843,34 @@
             document.body.classList.remove('full-open');
         }
 
-        let touchStartY = 0;
-        const swipeArea = document.getElementById('swipe-area');
-        swipeArea.addEventListener('touchstart', e => { touchStartY = e.changedTouches[0].screenY; }, {passive:true});
-        swipeArea.addEventListener('touchend', e => {
-            const dy = touchStartY - e.changedTouches[0].screenY;
-            if (dy > 50) nextTrack();
-            else if (dy < -50) prevTrack();
+        // Horizontal swipe on full player
+        let fullTouchStartX = null;
+        let fullTouchStartY = null;
+        const fullPlayerEl = document.getElementById('full-player');
+        fullPlayerEl.addEventListener('touchstart', e => {
+            if (e.target.closest('input') || e.target.closest('.playlist-panel') || e.target.closest('button')) {
+                fullTouchStartX = null;
+                return;
+            }
+            const t = e.changedTouches[0];
+            fullTouchStartX = t.clientX;
+            fullTouchStartY = t.clientY;
         }, {passive:true});
+        fullPlayerEl.addEventListener('touchend', e => {
+            if (fullTouchStartX === null) return;
+            const t = e.changedTouches[0];
+            const dx = t.clientX - fullTouchStartX;
+            const dy = t.clientY - fullTouchStartY;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) nextTrack();
+                else prevTrack();
+            }
+            fullTouchStartX = null;
+        }, {passive:true});
+        fullPlayerEl.addEventListener('touchmove', e => {
+            if (e.target.closest('input') || e.target.closest('.playlist-panel') || e.target.closest('button')) return;
+            e.preventDefault();
+        }, {passive:false});
 
         document.getElementById('search-input').addEventListener('input', (e) => {
             clearTimeout(searchTimeout);
@@ -836,7 +884,7 @@
             }
             document.querySelectorAll('#bottom-nav .tab').forEach(t => t.classList.remove('active'));
             showScreen('pane-search');
-            searchTimeout = setTimeout(() => searchMusic(val), 420);
+            searchTimeout = setTimeout(() => searchMusic(val), 380);
         });
 
         async function searchMusic(query) {
@@ -863,8 +911,11 @@
                                 <button class="icon-btn" onclick="event.stopPropagation(); playSearchIndex(${i})">
                                     <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                 </button>
-                                <button class="icon-btn" onclick="event.stopPropagation(); addSearchToLoved(${i}, event)">
+                                <button class="icon-btn" onclick="event.stopPropagation(); openAddToPlaylistFromCache('search', ${i}, event)" title="В плейлист">
                                     <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                                </button>
+                                <button class="icon-btn" onclick="event.stopPropagation(); addSearchToLoved(${i}, event)" title="В любимое">
+                                    <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                                 </button>
                             </div>
                         </div>`;
@@ -943,7 +994,7 @@
                                     <button class="icon-btn" onclick="event.stopPropagation(); playArtistTrack(${i})">
                                         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                     </button>
-                                    <button class="icon-btn" onclick="event.stopPropagation(); addFromCacheToLoved('artist', ${i}, event)">
+                                    <button class="icon-btn" onclick="event.stopPropagation(); openAddToPlaylistFromCache('artist', ${i}, event)" title="В плейлист">
                                         <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
                                     </button>
                                 </div>
@@ -996,6 +1047,9 @@
                                     <button class="icon-btn" onclick="event.stopPropagation(); playAlbumTrack(${i})">
                                         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                     </button>
+                                    <button class="icon-btn" onclick="event.stopPropagation(); openAddToPlaylistFromCache('album', ${i}, event)" title="В плейлист">
+                                        <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                                    </button>
                                 </div>
                             </div>`;
                     });
@@ -1021,18 +1075,6 @@
             openFullPlayer();
         }
         function closeAlbum() { document.getElementById('album-page').classList.remove('active'); }
-
-        function addFromCacheToLoved(type, i, e) {
-            const arr = type === 'artist' ? (window._artistTracks || []) : (window._albumTracks || []);
-            const t = arr[i];
-            if (!t) return;
-            if (!myTracks.some(x => x.id === t.id)) {
-                myTracks.push({ ...t });
-                saveState();
-                renderLoved();
-            }
-            if (e && e.target) e.target.closest('button').style.background = '#34c759';
-        }
 
         async function showLyrics() {
             const t = queue[currentTrackIndex];
@@ -1064,10 +1106,14 @@
                         title: t.title,
                         artist: t.artist,
                         cover: t.cover,
+                        duration: Math.round((t.duration_ms || 0) / 1000),
                         chat_id: user.id
                     })
                 });
-                if (!res.ok) throw new Error(await res.text());
+                if (!res.ok) {
+                    const txt = await res.text();
+                    throw new Error(txt);
+                }
                 toast('Трек отправлен в чат с ботом!');
             } catch (e) {
                 toast('Ошибка отправки: ' + e.message);
@@ -1084,11 +1130,83 @@
                     return;
                 } catch (e) {}
             }
-            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent('https://t.me/')}&text=${encodeURIComponent(query)}`;
+            const bot = window.BOT_USERNAME_FRONT || '';
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(bot ? `https://t.me/${bot}` : 'https://t.me/')}&text=${encodeURIComponent(query)}`;
             window.open(shareUrl, '_blank');
         }
 
-        // ===== 2.3 ROOM / JOINT LISTENING JS =====
+        // PLAYLIST MODAL
+        function openAddToPlaylist(track) {
+            if (!track) return;
+            pendingTrackForPlaylist = track;
+            const options = document.getElementById('playlist-options');
+            options.innerHTML = '';
+            if (myPlaylists.length === 0) {
+                options.innerHTML = '<div class="empty-state" style="margin:10px 0;">Плейлистов пока нет</div>';
+            } else {
+                myPlaylists.forEach((pl, i) => {
+                    options.innerHTML += `
+                        <div class="playlist-option" onclick="addPendingToPlaylist(${i})">
+                            <img src="${pl.tracks[0]?.cover || 'https://via.placeholder.com/100'}">
+                            <div class="playlist-option-info">
+                                <div class="playlist-option-title">${pl.name}</div>
+                                <div class="playlist-option-count">${pl.tracks.length} треков</div>
+                            </div>
+                            <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#fff;"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                        </div>`;
+                });
+            }
+            document.getElementById('playlist-modal').classList.add('active');
+        }
+
+        function openAddToPlaylistFromCache(type, i, e) {
+            if (e) e.stopPropagation();
+            let t = null;
+            if (type === 'search') t = searchResultsCache[i];
+            else if (type === 'loved') t = myTracks[i];
+            else if (type === 'mix') t = mixCache[i];
+            else if (type === 'artist') t = (window._artistTracks || [])[i];
+            else if (type === 'album') t = (window._albumTracks || [])[i];
+            if (t) openAddToPlaylist(t);
+        }
+
+        function openAddToPlaylistCurrent() {
+            const t = queue[currentTrackIndex];
+            if (t) openAddToPlaylist(t);
+            else toast('Нет трека');
+        }
+
+        function addPendingToPlaylist(i) {
+            if (!pendingTrackForPlaylist) return;
+            const pl = myPlaylists[i];
+            if (!pl) return;
+            if (!pl.tracks.some(x => x.id === pendingTrackForPlaylist.id)) {
+                pl.tracks.push({ ...pendingTrackForPlaylist });
+                saveState();
+            }
+            renderPlaylists();
+            toast('Добавлено в плейлист «' + pl.name + '»');
+            closePlaylistModal();
+        }
+
+        function createPlaylistWithPending() {
+            if (!pendingTrackForPlaylist) return;
+            const name = prompt('Название нового плейлиста:', 'Плейлист ' + (myPlaylists.length + 1));
+            if (!name) return;
+            const pl = { name, tracks: [{ ...pendingTrackForPlaylist }] };
+            myPlaylists.push(pl);
+            saveState();
+            renderPlaylists();
+            toast('Плейлист создан');
+            closePlaylistModal();
+        }
+
+        function closePlaylistModal() {
+            document.getElementById('playlist-modal').classList.remove('active');
+            pendingTrackForPlaylist = null;
+        }
+
+        // ROOM / JOINT LISTENING
         let roomId = null;
         let roomWs = null;
         let isHost = false;
@@ -1120,9 +1238,7 @@
             if (state.queue && Array.isArray(state.queue) && state.queue.length > 0) {
                 const sameQueue = queue.length === state.queue.length &&
                     queue.every((t, i) => state.queue[i] && t.id === state.queue[i].id);
-                if (!sameQueue) {
-                    queue = state.queue;
-                }
+                if (!sameQueue) queue = state.queue;
             }
 
             const idx = typeof state.index === 'number' ? state.index : 0;
@@ -1159,7 +1275,7 @@
                         applyPosAndPlay();
                     };
                     audio.addEventListener('loadedmetadata', once);
-                    setTimeout(() => { if (suppressRoomSend) { applyPosAndPlay(); } }, 1500);
+                    setTimeout(() => { if (suppressRoomSend) applyPosAndPlay(); }, 1500);
                 }
             };
 
@@ -1228,9 +1344,7 @@
                 try { msg = JSON.parse(ev.data); } catch(e) { return; }
                 if (msg.type === 'state') {
                     updateRoomBadge('В комнате: ' + (msg.clients || 1));
-                    if (!isHost) {
-                        applyRemoteState(msg.state);
-                    }
+                    if (!isHost) applyRemoteState(msg.state);
                 } else if (msg.type === 'clients') {
                     updateRoomBadge('В комнате: ' + (msg.clients || 1));
                 } else if (msg.type === 'error') {
