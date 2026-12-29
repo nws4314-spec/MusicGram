@@ -54,7 +54,7 @@
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 24px rgba(0,0,0,0.35);
         }
 
-        /* Search FAB (only magnifier top-right) */
+        /* Search FAB */
         .search-fab {
             position: fixed;
             top: 14px;
@@ -110,10 +110,8 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Search Screen */
-        #pane-search {
-            padding: 0 16px 16px 16px;
-        }
+        /* Search screen */
+        #pane-search { padding: 0 16px 16px 16px; }
         .search-header {
             display: flex;
             align-items: center;
@@ -158,6 +156,27 @@
             width: 100%;
         }
         .search-input-wrapper input::placeholder { color: var(--sub); }
+
+        .typing-dots {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 0;
+        }
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.8);
+            animation: dotBounce 1s infinite ease-in-out;
+        }
+        .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+            40% { transform: translateY(-6px); opacity: 1; }
+        }
 
         .section-title {
             font-size: 1.25rem;
@@ -278,7 +297,7 @@
             z-index: 200;
             display: flex;
             flex-direction: column;
-            padding: 14px 18px 14px 18px;
+            padding: 14px 18px 12px 18px;
             transform: translateY(100%);
             transition: transform 0.3s cubic-bezier(0.25,1,0.5,1);
             overflow: hidden;
@@ -306,22 +325,22 @@
         .close-player { background: none; border: none; padding: 4px; cursor: pointer; color: #fff; }
         .close-player svg { width: 26px; height: 26px; fill: currentColor; }
 
-        .fp-portrait { display: flex; flex-direction: column; align-items: center; flex: 1; }
+        .fp-portrait { display: flex; flex-direction: column; align-items: center; flex: 1; min-height: 0; }
         .player-carousel {
             position: relative;
             width: 100%;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 70vw;
-            max-height: 270px;
-            margin-top: 4px;
+            height: 64vw;
+            max-height: 250px;
+            margin-top: 2px;
             flex-shrink: 0;
         }
         .car-img {
             position: absolute;
-            width: 64vw; height: 64vw;
-            max-width: 250px; max-height: 250px;
+            width: 60vw; height: 60vw;
+            max-width: 235px; max-height: 235px;
             border-radius: 20px;
             object-fit: cover;
             box-shadow: 0 18px 48px rgba(0,0,0,0.65);
@@ -354,14 +373,18 @@
             align-items: center;
             width: 100%;
             flex: 1;
-            overflow: hidden;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 6px;
         }
         .player-info {
             width: 100%;
             max-width: 380px;
             text-align: left;
-            margin-top: 12px;
-            margin-bottom: 8px;
+            margin-top: 10px;
+            margin-bottom: 6px;
             flex-shrink: 0;
         }
         .p-title { font-size: 1.12rem; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -378,17 +401,17 @@
         }
         .p-album { font-size: 0.74rem; color: var(--sub); margin-top: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        .p-progress { width: 100%; max-width: 380px; margin: 14px 0 12px 0; flex-shrink: 0; }
+        .p-progress { width: 100%; max-width: 380px; margin: 12px 0 10px 0; flex-shrink: 0; }
         .p-time { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--sub); margin-bottom: 6px; }
         .p-bar-container { position: relative; height: 4px; background: rgba(255,255,255,0.16); border-radius: 2px; }
         .p-fill { position: absolute; top: 0; left: 0; height: 100%; background: #fff; border-radius: 2px; width: 0%; pointer-events: none; }
         .p-bar-container input { position: absolute; top: -10px; left: 0; width: 100%; height: 24px; opacity: 0; z-index: 2; }
 
-        .volume-container { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 380px; margin-bottom: 14px; flex-shrink: 0; }
+        .volume-container { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 380px; margin-bottom: 12px; flex-shrink: 0; }
         .volume-container svg { width: 18px; height: 18px; fill: #fff; flex-shrink: 0; }
         .volume-container input { flex: 1; accent-color: #fff; }
 
-        .p-controls { display: flex; justify-content: center; align-items: center; gap: 24px; margin-bottom: 12px; flex-shrink: 0; }
+        .p-controls { display: flex; justify-content: center; align-items: center; gap: 24px; margin-bottom: 10px; flex-shrink: 0; }
         .p-btn {
             background: none;
             border: none;
@@ -400,7 +423,7 @@
         .p-btn:active { transform: scale(0.9); }
         .p-btn svg { fill: currentColor; }
         .p-btn.play {
-            width: 56px; height: 56px;
+            width: 54px; height: 54px;
             border-radius: 50%;
             background: rgba(255,255,255,0.12);
             backdrop-filter: blur(20px);
@@ -412,25 +435,6 @@
         .p-btn.small { color: rgba(255,255,255,0.45); }
         .p-btn.small svg { width: 21px; height: 21px; }
         .p-btn.small.active { color: #fff; }
-
-        .up-next {
-            width: 100%;
-            max-width: 380px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
-            border-radius: 14px;
-            margin-bottom: 10px;
-            flex-shrink: 0;
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-        .up-next:active { background: rgba(255,255,255,0.1); }
-        .up-next-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--sub); margin-bottom: 2px; }
-        .up-next-title { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .up-next-artist { font-size: 0.7rem; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .up-next-cover { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: #222; flex-shrink: 0; }
 
         .sub-controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 8px; flex-shrink: 0; }
         .sub-btn {
@@ -450,10 +454,29 @@
         .sub-btn:active { transform: scale(0.96); }
         .sub-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
+        .up-next {
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 14px;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .up-next:active { background: rgba(255,255,255,0.1); }
+        .up-next-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--sub); margin-bottom: 2px; }
+        .up-next-title { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .up-next-artist { font-size: 0.7rem; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .up-next-cover { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: #222; flex-shrink: 0; }
+
         .playlist-panel {
             width: 100%;
             max-width: 380px;
-            max-height: 96px;
+            max-height: 84px;
             overflow-y: auto;
             border-top: 1px solid rgba(255,255,255,0.07);
             padding-top: 6px;
@@ -466,7 +489,7 @@
         .playlist-panel .list-title { font-size: 0.78rem; margin-bottom: 1px; }
         .playlist-panel .list-subtitle { font-size: 0.68rem; }
 
-        /* Landscape Player */
+        /* Landscape */
         @media (orientation: landscape) {
             .full-player.active {
                 display: grid;
@@ -643,20 +666,71 @@
         }
         #pane-mix.active { display: flex; }
 
-        .mix-title {
-            font-size: 1.45rem;
-            font-weight: 700;
-            letter-spacing: -0.4px;
-            color: #fff;
-            margin-top: 46px;
-            margin-bottom: 0;
-            z-index: 4;
-            transition: transform 0.55s cubic-bezier(0.22,1,0.36,1), opacity 0.45s ease;
-            text-align: center;
+        .mix-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 25% 20%, rgba(123,47,247,0.38), transparent 45%),
+                        radial-gradient(circle at 75% 75%, rgba(255,59,92,0.30), transparent 45%),
+                        #0a0a0c;
+            z-index: 0;
         }
-        #pane-mix.mix-active .mix-title {
-            transform: translateY(-34px) scale(0.86);
-            opacity: 0.32;
+        .mix-bg::before, .mix-bg::after {
+            content: "";
+            position: absolute;
+            width: 60vw; height: 60vw;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.55;
+        }
+        .mix-bg::before {
+            background: radial-gradient(circle, rgba(123,47,247,0.55), transparent 70%);
+            top: -10%; left: -15%;
+            animation: blob1 14s ease-in-out infinite alternate;
+        }
+        .mix-bg::after {
+            background: radial-gradient(circle, rgba(255,59,92,0.45), transparent 70%);
+            bottom: -10%; right: -15%;
+            animation: blob2 16s ease-in-out infinite alternate;
+        }
+        @keyframes blob1 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(8vw, 6vh) scale(1.15); }
+        }
+        @keyframes blob2 {
+            0% { transform: translate(0, 0) scale(1.1); }
+            100% { transform: translate(-6vw, -5vh) scale(0.95); }
+        }
+
+        .mix-bg-art {
+            position: absolute;
+            inset: -40px;
+            background-size: cover;
+            background-position: center;
+            filter: blur(65px) brightness(0.25) saturate(120%);
+            opacity: 0;
+            transition: opacity 0.8s ease, background-image 0.8s ease;
+            z-index: 0;
+        }
+        #pane-mix.mix-active .mix-bg-art { opacity: 1; }
+
+        .mix-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 42vw;
+            line-height: 0.8;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            color: rgba(255,255,255,0.065);
+            z-index: 1;
+            pointer-events: none;
+            white-space: nowrap;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        #pane-mix.mix-active .mix-watermark {
+            opacity: 0.55;
+            transform: translate(-50%, -50%) scale(0.9);
         }
 
         .mix-stage {
@@ -668,51 +742,9 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            z-index: 2;
+            margin-top: 9vh;
         }
-
-        .mix-waves-svg {
-            position: absolute;
-            width: 116%;
-            height: 116%;
-            max-width: 480px;
-            max-height: 480px;
-            pointer-events: none;
-            z-index: 1;
-            transition: transform 0.65s cubic-bezier(0.22,1,0.36,1), opacity 0.5s ease;
-            animation: mixIdleFloat 7s ease-in-out infinite;
-        }
-        @keyframes mixIdleFloat {
-            0%, 100% { transform: scale(1) rotate(0deg); }
-            33% { transform: scale(1.035) rotate(1.5deg); }
-            66% { transform: scale(0.975) rotate(-1.5deg); }
-        }
-        #pane-mix.mix-active .mix-waves-svg {
-            animation: none;
-            transform: scale(1.03);
-        }
-        .wave-thick {
-            transition: stroke-width 0.08s linear, opacity 0.08s linear;
-        }
-        #pane-mix.mix-playing .wave-thick {
-            stroke-width: calc(13px + var(--beat) * 9px);
-            opacity: calc(0.11 + var(--beat) * 0.16);
-        }
-        .wave-thin-line {
-            transition: opacity 0.08s linear;
-        }
-        #pane-mix.mix-playing .wave-thin-line {
-            opacity: calc(0.28 + var(--beat) * 0.55);
-        }
-        .ribbon {
-            transform-origin: 200px 200px;
-            transition: transform 0.08s linear;
-        }
-        #pane-mix.mix-playing .rib-bl1 { transform: rotate(calc(var(--beat) * 2deg)) translateY(calc(var(--beat) * -5px)); }
-        #pane-mix.mix-playing .rib-br1 { transform: rotate(calc(var(--beat) * -2deg)) translateY(calc(var(--beat) * -5px)); }
-        #pane-mix.mix-playing .rib-bl2 { transform: translateY(calc(var(--beat) * -7px)); }
-        #pane-mix.mix-playing .rib-br2 { transform: translateY(calc(var(--beat) * -7px)); }
-        #pane-mix.mix-playing .rib-l { transform: translateX(calc(var(--beat) * -4px)); }
-        #pane-mix.mix-playing .rib-r { transform: translateX(calc(var(--beat) * 4px)); }
 
         .mix-idle-wrap {
             position: absolute;
@@ -763,7 +795,7 @@
             opacity: 0;
             transform: scale(0.78) translateY(18px);
             pointer-events: none;
-            transition: opacity 0.55s cubic-bezier(0.16,1,0.3,1), transform 0.55s cubic-bezier(0.16,1,0.3,1);
+            transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1);
         }
         #pane-mix.mix-active .mix-active-wrap {
             opacity: 1;
@@ -890,7 +922,6 @@
 <body>
     <div id="bg-blur"></div>
 
-    <!-- Маленькая лупа сверху справа -->
     <button class="search-fab glass" id="search-fab" onclick="openSearch()" title="Поиск">
         <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
     </button>
@@ -900,74 +931,24 @@
 
     <div class="main-content">
 
-        <!-- ===== MIX (новый экран) ===== -->
         <div class="screen active" id="pane-mix">
-            <div class="mix-title" id="mix-title">Микс</div>
+            <div class="mix-bg"></div>
+            <div class="mix-bg-art" id="mix-bg-art"></div>
+            <div class="mix-watermark">MIX</div>
 
             <div class="mix-stage" id="mix-stage">
-                <svg class="mix-waves-svg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Тонкие лучи сверху/по бокам -->
-                    <g class="wave-thin-group" stroke="rgba(255,255,255,0.42)" stroke-width="2.2" stroke-linecap="round">
-                        <path d="M200 126 C 195 94, 207 64, 199 18" />
-                        <path d="M172 128 C 164 94, 174 58, 166 24" />
-                        <path d="M228 128 C 236 94, 226 58, 234 24" />
-                        <path d="M152 136 C 130 106, 102 82, 72 46" />
-                        <path d="M248 136 C 270 106, 298 82, 328 46" />
-                        <path d="M124 168 C 94 158, 66 140, 34 112" />
-                        <path d="M276 168 C 306 158, 334 140, 366 112" />
-                        <path d="M122 208 C 86 212, 52 200, 14 206" />
-                        <path d="M278 208 C 314 212, 348 200, 386 206" />
-                        <path d="M156 112 C 142 80, 130 54, 138 24" />
-                        <path d="M244 112 C 258 80, 270 54, 262 24" />
-                    </g>
-
-                    <!-- Толстые волнистые ленты снизу слева/справа -->
-                    <g class="wave-ribbon-group" stroke-linecap="round">
-                        <g class="ribbon rib-bl1">
-                            <path class="wave-thick" d="M148 252 C 118 286, 92 318, 54 352" stroke="rgba(255,255,255,0.15)" stroke-width="18" />
-                            <path class="wave-thin-line" d="M148 252 C 118 286, 92 318, 54 352" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
-                        </g>
-                        <g class="ribbon rib-bl2">
-                            <path class="wave-thick" d="M174 270 C 154 304, 134 336, 108 368" stroke="rgba(255,255,255,0.14)" stroke-width="16" />
-                            <path class="wave-thin-line" d="M174 270 C 154 304, 134 336, 108 368" stroke="rgba(255,255,255,0.38)" stroke-width="2" />
-                        </g>
-                        <g class="ribbon rib-l">
-                            <path class="wave-thick" d="M124 230 C 88 248, 56 274, 20 312" stroke="rgba(255,255,255,0.12)" stroke-width="14" />
-                            <path class="wave-thin-line" d="M124 230 C 88 248, 56 274, 20 312" stroke="rgba(255,255,255,0.35)" stroke-width="1.8" />
-                        </g>
-                        <g class="ribbon rib-br1">
-                            <path class="wave-thick" d="M252 252 C 282 286, 308 318, 346 352" stroke="rgba(255,255,255,0.15)" stroke-width="18" />
-                            <path class="wave-thin-line" d="M252 252 C 282 286, 308 318, 346 352" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
-                        </g>
-                        <g class="ribbon rib-br2">
-                            <path class="wave-thick" d="M226 270 C 246 304, 266 336, 292 368" stroke="rgba(255,255,255,0.14)" stroke-width="16" />
-                            <path class="wave-thin-line" d="M226 270 C 246 304, 266 336, 292 368" stroke="rgba(255,255,255,0.38)" stroke-width="2" />
-                        </g>
-                        <g class="ribbon rib-r">
-                            <path class="wave-thick" d="M276 230 C 312 248, 344 274, 380 312" stroke="rgba(255,255,255,0.12)" stroke-width="14" />
-                            <path class="wave-thin-line" d="M276 230 C 312 248, 344 274, 380 312" stroke="rgba(255,255,255,0.35)" stroke-width="1.8" />
-                        </g>
-                        <g class="ribbon rib-bc">
-                            <path class="wave-thick" d="M200 264 C 202 304, 194 338, 202 372" stroke="rgba(255,255,255,0.10)" stroke-width="12" />
-                            <path class="wave-thin-line" d="M200 264 C 202 304, 194 338, 202 372" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
-                        </g>
-                    </g>
-                </svg>
-
-                <!-- Не запущен: кнопка Play -->
                 <div class="mix-idle-wrap" id="mix-idle-wrap">
                     <button class="mix-big-play" id="mix-big-play" onclick="playMix()">
                         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     </button>
                 </div>
 
-                <!-- Запущен: обложка + пилюля с треком -->
                 <div class="mix-active-wrap" id="mix-active-wrap">
-                    <div class="mix-cover-card" onclick="openFullPlayer()">
+                    <div class="mix-cover-card" onclick="openMixFullPlayer()">
                         <img id="mix-cover-img" src="" alt="cover">
                     </div>
                     <div class="mix-track-pill" id="mix-track-pill">
-                        <div class="mix-pill-info" onclick="openFullPlayer()">
+                        <div class="mix-pill-info" onclick="openMixFullPlayer()">
                             <div class="mix-pill-label">ТРЕК</div>
                             <div class="mix-pill-title" id="mix-pill-title">—</div>
                             <div class="mix-pill-artist" id="mix-pill-artist">—</div>
@@ -989,23 +970,16 @@
             </div>
         </div>
 
-        <!-- ===== ПЛЕЙЛИСТЫ ===== -->
         <div class="screen" id="pane-playlists">
             <div class="section-title">Плейлисты</div>
-            <button class="sub-btn" style="width:100%;justify-content:center;margin-bottom:12px;" onclick="saveQueueAsPlaylist()">
-                <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
-                Сохранить текущую очередь как плейлист
-            </button>
             <div id="playlists-list"></div>
         </div>
 
-        <!-- ===== ЛЮБИМОЕ ===== -->
         <div class="screen" id="pane-loved">
             <div class="section-title">Любимое</div>
             <div id="loved-list"></div>
         </div>
 
-        <!-- ===== ПОИСК ===== -->
         <div class="screen" id="pane-search">
             <div class="search-header">
                 <button class="search-back-btn" onclick="closeSearch()">
@@ -1018,10 +992,8 @@
             </div>
             <div id="search-results"></div>
         </div>
-
     </div>
 
-    <!-- Mini Player -->
     <div class="mini-player" id="mini-player" onclick="openFullPlayer()">
         <img src="" id="mini-cover" class="mini-cover">
         <div class="mini-info">
@@ -1034,11 +1006,10 @@
         </button>
     </div>
 
-    <!-- Bottom Nav: Микс | Плейлисты | Любимое -->
     <div class="bottom-nav" id="bottom-nav">
         <div class="tab active" data-tab="mix" onclick="switchBottomTab('mix', this)">
             <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
-            <span>Микс</span>
+            <span>MIX</span>
         </div>
         <div class="tab" data-tab="playlists" onclick="switchBottomTab('playlists', this)">
             <svg viewBox="0 0 24 24"><path d="M3 10h11v2H3zm0-4h11v2H3zm0 8h7v2H3zm13-1v8l6-4z"/></svg>
@@ -1050,7 +1021,6 @@
         </div>
     </div>
 
-    <!-- Full Player -->
     <div class="full-player" id="full-player">
         <div id="player-bg"></div>
         <div class="player-top-row">
@@ -1122,15 +1092,6 @@
                 </button>
             </div>
 
-            <div class="up-next glass" id="up-next" onclick="nextTrack()">
-                <img src="" id="up-next-cover" class="up-next-cover">
-                <div style="flex:1;overflow:hidden;">
-                    <div class="up-next-label">Следующий трек</div>
-                    <div class="up-next-title" id="up-next-title">—</div>
-                    <div class="up-next-artist" id="up-next-artist">—</div>
-                </div>
-            </div>
-
             <div class="sub-controls">
                 <button class="sub-btn" onclick="showLyrics()">
                     <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
@@ -1142,11 +1103,19 @@
                 </button>
             </div>
 
+            <div class="up-next glass" id="up-next" onclick="nextTrack()">
+                <img src="" id="up-next-cover" class="up-next-cover">
+                <div style="flex:1;overflow:hidden;">
+                    <div class="up-next-label">Следующий трек</div>
+                    <div class="up-next-title" id="up-next-title">—</div>
+                    <div class="up-next-artist" id="up-next-artist">—</div>
+                </div>
+            </div>
+
             <div class="playlist-panel" id="playlist-panel"></div>
         </div>
     </div>
 
-    <!-- Artist Page -->
     <div class="overlay-page" id="artist-page">
         <div class="overlay-header">
             <button onclick="closeArtist()">
@@ -1157,7 +1126,6 @@
         <div class="overlay-body" id="artist-body"></div>
     </div>
 
-    <!-- Album Page -->
     <div class="overlay-page" id="album-page">
         <div class="overlay-header">
             <button onclick="closeAlbum()">
@@ -1168,7 +1136,6 @@
         <div class="overlay-body" id="album-body"></div>
     </div>
 
-    <!-- Lyrics Modal -->
     <div class="lyrics-modal" id="lyrics-modal">
         <button class="close-player" onclick="closeLyrics()" style="align-self:flex-end;">
             <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
@@ -1176,7 +1143,6 @@
         <div class="lyrics-content" id="lyrics-content"></div>
     </div>
 
-    <!-- Room Modal -->
     <div class="room-modal" id="room-modal">
         <div class="room-card">
             <h3>Совместное прослушивание</h3>
@@ -1188,7 +1154,6 @@
         </div>
     </div>
 
-    <!-- Playlist Modal -->
     <div class="playlist-modal" id="playlist-modal">
         <div class="playlist-card">
             <h3>Добавить в плейлист</h3>
@@ -1220,6 +1185,7 @@
         let lastMainTab = 'mix';
         let pendingTrackForPlaylist = null;
         let lastPlayedFrom = null;
+        let mixSwipeHandled = false;
 
         const audio = document.getElementById('audio-player');
         const loadingSpinner = document.getElementById('loading-spinner');
@@ -1281,7 +1247,6 @@
             }
         }
 
-        /* ===== SEARCH ===== */
         function openSearch() {
             const activeScreen = document.querySelector('.screen.active');
             if (activeScreen && activeScreen.id !== 'pane-search') {
@@ -1304,7 +1269,6 @@
             switchBottomTab(lastMainTab || 'mix');
         }
 
-        /* ===== TABS ===== */
         function switchBottomTab(tab, el) {
             lastMainTab = tab;
             document.body.classList.remove('search-open');
@@ -1329,7 +1293,6 @@
             document.getElementById(id).classList.add('active');
         }
 
-        /* ===== LOVED & PLAYLISTS ===== */
         function renderLoved() {
             const div = document.getElementById('loved-list');
             div.innerHTML = '';
@@ -1403,17 +1366,6 @@
             openFullPlayer();
         }
 
-        function saveQueueAsPlaylist() {
-            if (queue.length === 0) return toast('Очередь пустая');
-            const name = prompt('Название плейлиста:', 'Мой плейлист ' + (myPlaylists.length + 1));
-            if (!name) return;
-            myPlaylists.push({ name, tracks: [...queue] });
-            saveState();
-            renderPlaylists();
-            toast('Плейлист сохранён');
-        }
-
-        /* ===== MIX ===== */
         function isBadMixTrack(t) {
             const full = ((t.title || '') + ' ' + (t.artist || '')).toLowerCase();
             return MIX_BLACKLIST_FRONT.some(b => full.includes(b));
@@ -1424,11 +1376,12 @@
             if (!pane) return;
             const isMix = lastPlayedFrom === 'mix' && queue.length > 0 && !!queue[currentTrackIndex];
             pane.classList.toggle('mix-active', isMix);
-            pane.classList.toggle('mix-playing', !!(isMix && isPlaying));
 
+            const bgArt = document.getElementById('mix-bg-art');
             if (isMix) {
                 const t = queue[currentTrackIndex];
                 const cover = t.cover || 'https://via.placeholder.com/300?text=No+Cover';
+                if (bgArt) bgArt.style.backgroundImage = `url('${cover}')`;
                 document.getElementById('mix-cover-img').src = cover;
                 document.getElementById('mix-pill-title').textContent = t.title || '—';
                 let durStr = '';
@@ -1436,6 +1389,8 @@
                     durStr = ' · ' + formatTime(Math.round(t.duration_ms / 1000));
                 }
                 document.getElementById('mix-pill-artist').textContent = (t.artist || '—') + durStr;
+            } else {
+                if (bgArt) bgArt.style.backgroundImage = '';
             }
         }
 
@@ -1511,7 +1466,6 @@
             openFullPlayer();
         }
 
-        /* ===== TRACK LOADING ===== */
         function loadTrack(index, dir = null) {
             if (queue.length === 0) return;
             if (index >= queue.length) index = 0;
@@ -1717,7 +1671,14 @@
             document.body.classList.remove('full-open');
         }
 
-        /* Swipe horizontal in full player */
+        function openMixFullPlayer() {
+            if (mixSwipeHandled) return;
+            if (lastPlayedFrom === 'mix' && queue.length > 0) {
+                openFullPlayer();
+            }
+        }
+
+        /* Swipe full player */
         let fullTouchStartX = null;
         let fullTouchStartY = null;
         const fullPlayerEl = document.getElementById('full-player');
@@ -1742,7 +1703,31 @@
             fullTouchStartX = null;
         }, { passive: true });
 
-        /* Beat waves */
+        /* Swipe mix */
+        let mixTouchStartX = null;
+        let mixTouchStartY = null;
+        const mixStage = document.getElementById('mix-stage');
+        mixStage.addEventListener('touchstart', e => {
+            const t = e.changedTouches[0];
+            mixTouchStartX = t.clientX;
+            mixTouchStartY = t.clientY;
+            mixSwipeHandled = false;
+        }, { passive: true });
+        mixStage.addEventListener('touchend', e => {
+            if (mixTouchStartX === null) return;
+            const t = e.changedTouches[0];
+            const dx = t.clientX - mixTouchStartX;
+            const dy = t.clientY - mixTouchStartY;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+                mixSwipeHandled = true;
+                if (dx < 0) nextTrack();
+                else prevTrack();
+                setTimeout(() => { mixSwipeHandled = false; }, 350);
+            }
+            mixTouchStartX = null;
+        }, { passive: true });
+
+        /* Beat */
         function beatLoop() {
             if (isPlaying && audio.currentTime) {
                 const phase = (audio.currentTime % 0.5) / 0.5;
@@ -1755,7 +1740,6 @@
         }
         requestAnimationFrame(beatLoop);
 
-        /* Search input */
         document.getElementById('search-input').addEventListener('input', (e) => {
             clearTimeout(searchTimeout);
             const val = e.target.value.trim();
@@ -1766,13 +1750,20 @@
             searchTimeout = setTimeout(() => searchMusic(val), 380);
         });
 
+        function showSearchLoading() {
+            document.getElementById('search-results').innerHTML = `
+                <div class="typing-dots">
+                    <span></span><span></span><span></span>
+                </div>`;
+        }
+
         async function searchMusic(query) {
-            const div = document.getElementById('search-results');
-            div.innerHTML = '<div class="empty-state">Поиск...</div>';
+            showSearchLoading();
             try {
                 const res = await fetch(`${BACKEND_URL}/api/search?q=${encodeURIComponent(query)}`);
                 const data = await res.json();
                 searchResultsCache = data.results || [];
+                const div = document.getElementById('search-results');
                 div.innerHTML = '';
                 if (searchResultsCache.length === 0) {
                     div.innerHTML = '<div class="empty-state">Ничего не найдено</div>';
@@ -1800,7 +1791,7 @@
                         </div>`;
                 });
             } catch (e) {
-                div.innerHTML = '<div class="empty-state">Ошибка сервера</div>';
+                document.getElementById('search-results').innerHTML = '<div class="empty-state">Ошибка сервера</div>';
             }
         }
 
@@ -1826,7 +1817,6 @@
             if (e && e.target) e.target.closest('button').style.background = '#34c759';
         }
 
-        /* Artist / Album */
         function openCurrentArtist() {
             const t = queue[currentTrackIndex];
             if (!t || !t.artist_id) return toast('У трека нет данных об исполнителе');
@@ -1957,7 +1947,6 @@
         }
         function closeAlbum() { document.getElementById('album-page').classList.remove('active'); }
 
-        /* Lyrics */
         async function showLyrics() {
             const t = queue[currentTrackIndex];
             if (!t || !t.id) return toast('Нет трека');
@@ -1973,7 +1962,6 @@
         }
         function closeLyrics() { document.getElementById('lyrics-modal').classList.remove('active'); }
 
-        /* Telegram send / share */
         async function sendToTelegram() {
             const t = queue[currentTrackIndex];
             if (!t || !t.id) return toast('Нет трека');
@@ -2018,7 +2006,6 @@
             window.open(shareUrl, '_blank');
         }
 
-        /* Playlist modal */
         function openAddToPlaylist(track) {
             if (!track) return;
             pendingTrackForPlaylist = track;
@@ -2088,7 +2075,6 @@
             pendingTrackForPlaylist = null;
         }
 
-        /* Room / joint listening */
         let roomId = null;
         let roomWs = null;
         let isHost = false;
@@ -2265,7 +2251,6 @@
             }
         }
 
-        /* Init */
         window.onload = () => {
             if (window.Telegram?.WebApp) {
                 window.Telegram.WebApp.expand();
