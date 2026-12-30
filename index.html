@@ -54,7 +54,6 @@
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 24px rgba(0,0,0,0.35);
         }
 
-        /* Search FAB */
         .search-fab {
             position: fixed;
             top: 14px;
@@ -110,7 +109,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Search screen */
         #pane-search { padding: 0 16px 16px 16px; }
         .search-header {
             display: flex;
@@ -227,7 +225,6 @@
         .icon-btn:active { transform: scale(0.92); background: var(--glass-strong); }
         .icon-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
-        /* Bottom Nav */
         .bottom-nav {
             position: fixed;
             bottom: 0; left: 0; right: 0;
@@ -265,7 +262,6 @@
             background: #fff;
         }
 
-        /* Mini Player */
         .mini-player {
             position: fixed;
             bottom: 66px; left: 8px; right: 8px;
@@ -289,7 +285,6 @@
         .mini-play { background: none; border: none; padding: 4px; cursor: pointer; color: #fff; }
         .mini-play svg { width: 22px; height: 22px; fill: currentColor; }
 
-        /* Full Player */
         .full-player {
             position: fixed;
             inset: 0;
@@ -489,7 +484,6 @@
         .playlist-panel .list-title { font-size: 0.78rem; margin-bottom: 1px; }
         .playlist-panel .list-subtitle { font-size: 0.68rem; }
 
-        /* Landscape */
         @media (orientation: landscape) {
             .full-player.active {
                 display: grid;
@@ -512,7 +506,6 @@
             .playlist-panel { max-height: 64px; }
         }
 
-        /* Overlay pages */
         .overlay-page { position: fixed; inset: 0; background: #0a0a0c; z-index: 260; display: none; flex-direction: column; }
         .overlay-page.active { display: flex; }
         #album-page { z-index: 270; }
@@ -543,7 +536,6 @@
         .album-card-title { font-size: 0.76rem; font-weight: 600; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .album-card-year { font-size: 0.68rem; color: var(--sub); }
 
-        /* Lyrics modal */
         .lyrics-modal {
             position: fixed;
             inset: 0;
@@ -556,7 +548,6 @@
         .lyrics-modal.active { display: flex; }
         .lyrics-content { flex: 1; overflow-y: auto; white-space: pre-wrap; font-size: 0.94rem; line-height: 1.55; padding-top: 10px; }
 
-        /* Toast */
         .toast {
             position: fixed;
             left: 50%;
@@ -579,7 +570,6 @@
         .toast.show { opacity: 1; }
         .empty-state { text-align: center; color: var(--sub); margin-top: 40px; font-size: 0.88rem; }
 
-        /* Modals */
         .room-modal, .playlist-modal {
             position: fixed;
             inset: 0;
@@ -663,87 +653,41 @@
             padding: 0 16px 16px 16px;
             position: relative;
             overflow: hidden;
+            background: #000;
         }
         #pane-mix.active { display: flex; }
 
-        .mix-bg {
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 25% 20%, rgba(123,47,247,0.38), transparent 45%),
-                        radial-gradient(circle at 75% 75%, rgba(255,59,92,0.30), transparent 45%),
-                        #0a0a0c;
-            z-index: 0;
-        }
-        .mix-bg::before, .mix-bg::after {
-            content: "";
-            position: absolute;
-            width: 60vw; height: 60vw;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.55;
-        }
-        .mix-bg::before {
-            background: radial-gradient(circle, rgba(123,47,247,0.55), transparent 70%);
-            top: -10%; left: -15%;
-            animation: blob1 14s ease-in-out infinite alternate;
-        }
-        .mix-bg::after {
-            background: radial-gradient(circle, rgba(255,59,92,0.45), transparent 70%);
-            bottom: -10%; right: -15%;
-            animation: blob2 16s ease-in-out infinite alternate;
-        }
-        @keyframes blob1 {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(8vw, 6vh) scale(1.15); }
-        }
-        @keyframes blob2 {
-            0% { transform: translate(0, 0) scale(1.1); }
-            100% { transform: translate(-6vw, -5vh) scale(0.95); }
-        }
-
-        .mix-bg-art {
-            position: absolute;
-            inset: -40px;
-            background-size: cover;
-            background-position: center;
-            filter: blur(65px) brightness(0.25) saturate(120%);
-            opacity: 0;
-            transition: opacity 0.8s ease, background-image 0.8s ease;
-            z-index: 0;
-        }
-        #pane-mix.mix-active .mix-bg-art { opacity: 1; }
-
-        .mix-watermark {
+        .mix-word {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 42vw;
-            line-height: 0.8;
+            font-size: min(54vw, 240px);
             font-weight: 900;
-            letter-spacing: 0.02em;
-            color: rgba(255,255,255,0.065);
+            line-height: 0.85;
+            letter-spacing: -0.02em;
+            color: var(--mix-accent, #ffffff);
+            opacity: 0.22;
             z-index: 1;
             pointer-events: none;
             white-space: nowrap;
-            transition: opacity 0.6s ease, transform 0.6s ease;
+            transition: opacity 0.5s ease;
+            text-shadow: 0 0 60px var(--mix-accent, transparent);
+            user-select: none;
         }
-        #pane-mix.mix-active .mix-watermark {
-            opacity: 0.55;
-            transform: translate(-50%, -50%) scale(0.9);
-        }
+        #pane-mix.mix-active .mix-word { opacity: 0.30; }
 
         .mix-stage {
             position: relative;
             width: 100%;
             max-width: 430px;
-            height: min(92vw, 390px);
+            height: min(100vw, 480px);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             z-index: 2;
-            margin-top: 9vh;
+            margin-top: 6vh;
         }
 
         .mix-idle-wrap {
@@ -760,9 +704,35 @@
             pointer-events: none;
         }
 
+        .mix-waves-idle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(108vw, 540px);
+            height: min(108vw, 540px);
+            z-index: -1;
+            pointer-events: none;
+            overflow: visible;
+        }
+        .mix-waves-idle path {
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            animation: wavePulse 1.8s ease-in-out infinite;
+        }
+        .mix-waves-idle path:nth-child(1) { stroke: #3b82f6; animation-delay: 0s; }
+        .mix-waves-idle path:nth-child(2) { stroke: #facc15; animation-delay: 0.3s; }
+        .mix-waves-idle path:nth-child(3) { stroke: #22c55e; animation-delay: 0.6s; }
+
+        @keyframes wavePulse {
+            0%, 100% { opacity: 0.35; }
+            50%      { opacity: 1; }
+        }
+
         .mix-big-play {
-            width: 122px;
-            height: 122px;
+            width: 148px;
+            height: 148px;
             border-radius: 50%;
             background: rgba(255,255,255,0.07);
             backdrop-filter: blur(24px) saturate(160%);
@@ -774,17 +744,11 @@
             justify-content: center;
             cursor: pointer;
             transition: transform 0.2s ease, background 0.2s ease;
+            position: relative;
+            z-index: 3;
         }
-        .mix-big-play:active {
-            transform: scale(0.93);
-            background: rgba(255,255,255,0.12);
-        }
-        .mix-big-play svg {
-            width: 44px;
-            height: 44px;
-            fill: #fff;
-            margin-left: 5px;
-        }
+        .mix-big-play:active { transform: scale(0.93); background: rgba(255,255,255,0.12); }
+        .mix-big-play svg { width: 56px; height: 56px; fill: #fff; margin-left: 7px; }
 
         .mix-active-wrap {
             position: absolute;
@@ -803,9 +767,16 @@
             pointer-events: auto;
         }
 
-        .mix-cover-card {
-            width: min(56vw, 218px);
+        .mix-cover-wrap {
+            position: relative;
+            width: min(52vw, 200px);
             aspect-ratio: 1 / 1;
+            z-index: 3;
+        }
+
+        .mix-cover-card {
+            width: 100%;
+            height: 100%;
             border-radius: 20px;
             overflow: hidden;
             box-shadow: 0 20px 50px rgba(0,0,0,0.62), 0 0 0 1px rgba(255,255,255,0.1);
@@ -821,8 +792,30 @@
             display: block;
         }
 
+        .mix-waves-cover {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 260px;
+            height: 104px;
+            z-index: 2;
+            pointer-events: none;
+            overflow: visible;
+        }
+        .mix-waves-cover path {
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke: var(--mix-accent, #ffffff);
+            animation: wavePulse 1.4s ease-in-out infinite;
+        }
+        .mix-waves-cover path:nth-child(1) { opacity: 0.95; animation-delay: 0s; }
+        .mix-waves-cover path:nth-child(2) { opacity: 0.65; animation-delay: 0.2s; }
+        .mix-waves-cover path:nth-child(3) { opacity: 0.38; animation-delay: 0.4s; }
+
         .mix-track-pill {
-            margin-top: 18px;
+            margin-top: 108px;
             width: min(80vw, 310px);
             display: flex;
             align-items: center;
@@ -835,7 +828,9 @@
             border: 1px solid var(--glass-border);
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 8px 24px rgba(0,0,0,0.35);
             z-index: 4;
+            position: relative;
         }
+
         .mix-pill-info {
             flex: 1;
             min-width: 0;
@@ -885,20 +880,10 @@
             color: #fff;
             transition: transform 0.15s, background 0.15s;
         }
-        .mix-mini-btn:active {
-            transform: scale(0.9);
-            background: rgba(255,255,255,0.16);
-        }
-        .mix-mini-btn svg {
-            width: 16px;
-            height: 16px;
-            fill: currentColor;
-        }
-        .mix-mini-btn .icon-play {
-            margin-left: 1px;
-        }
+        .mix-mini-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.16); }
+        .mix-mini-btn svg { width: 16px; height: 16px; fill: currentColor; }
+        .mix-mini-btn .icon-play { margin-left: 1px; }
 
-        /* Swipe transitions */
         .swipe-anim-next .car-img.curr {
             transform: translateX(-110%) scale(0.88);
             opacity: 0;
@@ -932,20 +917,30 @@
     <div class="main-content">
 
         <div class="screen active" id="pane-mix">
-            <div class="mix-bg"></div>
-            <div class="mix-bg-art" id="mix-bg-art"></div>
-            <div class="mix-watermark">MIX</div>
+            <div class="mix-word" id="mix-word">MIX</div>
 
             <div class="mix-stage" id="mix-stage">
                 <div class="mix-idle-wrap" id="mix-idle-wrap">
+                    <svg class="mix-waves-idle" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid meet">
+                        <path d="M 172 295 A 90 90 0 0 0 328 295"/>
+                        <path d="M 155 305 A 110 110 0 0 0 345 305"/>
+                        <path d="M 137 315 A 130 130 0 0 0 363 315"/>
+                    </svg>
                     <button class="mix-big-play" id="mix-big-play" onclick="playMix()">
                         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     </button>
                 </div>
 
                 <div class="mix-active-wrap" id="mix-active-wrap">
-                    <div class="mix-cover-card" onclick="openMixFullPlayer()">
-                        <img id="mix-cover-img" src="" alt="cover">
+                    <div class="mix-cover-wrap">
+                        <div class="mix-cover-card" onclick="openMixFullPlayer()">
+                            <img id="mix-cover-img" src="" alt="cover">
+                        </div>
+                        <svg class="mix-waves-cover" viewBox="0 0 300 120" preserveAspectRatio="xMidYMin meet">
+                            <path d="M 105 0 A 45 45 0 0 0 195 0"/>
+                            <path d="M 85 0 A 65 65 0 0 0 215 0"/>
+                            <path d="M 65 0 A 85 85 0 0 0 245 0"/>
+                        </svg>
                     </div>
                     <div class="mix-track-pill" id="mix-track-pill">
                         <div class="mix-pill-info" onclick="openMixFullPlayer()">
@@ -1192,7 +1187,8 @@
 
         const MIX_BLACKLIST_FRONT = [
             'music boy', 'шадэ', 'shade', 'мьюзик бой', 'musicboy',
-            'phonk', 'nightcore', 'speed up', 'slowed', 'meme', 'прикол'
+            'phonk', 'nightcore', 'speed up', 'slowed', 'meme', 'прикол',
+            'лампочки', 'экспонат', 'письмо домой'
         ];
 
         function loadState() {
@@ -1371,28 +1367,71 @@
             return MIX_BLACKLIST_FRONT.some(b => full.includes(b));
         }
 
+        function setAccentFromCover(img) {
+            const pane = document.getElementById('pane-mix');
+            const fallback = () => pane.style.setProperty('--mix-accent', '#ffffff');
+            try {
+                const src = img.src;
+                if (!src) { fallback(); return; }
+                const test = new Image();
+                test.crossOrigin = 'anonymous';
+                test.onload = () => {
+                    try {
+                        const c = document.createElement('canvas');
+                        c.width = c.height = 24;
+                        const ctx = c.getContext('2d');
+                        ctx.drawImage(test, 0, 0, 24, 24);
+                        const d = ctx.getImageData(0, 0, 24, 24).data;
+                        let r = 0, g = 0, b = 0, n = 0;
+                        for (let i = 0; i < d.length; i += 4) {
+                            const bright = d[i] + d[i+1] + d[i+2];
+                            if (bright > 120) { r += d[i]; g += d[i+1]; b += d[i+2]; n++; }
+                        }
+                        if (n === 0) { r = 255; g = 255; b = 255; n = 1; }
+                        r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+                        const mn = Math.min(r, g, b);
+                        const boost = 1.5;
+                        r = Math.min(255, Math.round((r - mn) * boost + mn));
+                        g = Math.min(255, Math.round((g - mn) * boost + mn));
+                        b = Math.min(255, Math.round((b - mn) * boost + mn));
+                        pane.style.setProperty('--mix-accent', `rgb(${r},${g},${b})`);
+                    } catch (e) { fallback(); }
+                };
+                test.onerror = fallback;
+                test.src = src;
+            } catch (e) { fallback(); }
+        }
+
         function updateMixView() {
             const pane = document.getElementById('pane-mix');
             if (!pane) return;
             const isMix = lastPlayedFrom === 'mix' && queue.length > 0 && !!queue[currentTrackIndex];
             pane.classList.toggle('mix-active', isMix);
 
-            const bgArt = document.getElementById('mix-bg-art');
             if (isMix) {
                 const t = queue[currentTrackIndex];
-                const cover = t.cover || 'https://via.placeholder.com/300?text=No+Cover';
-                if (bgArt) bgArt.style.backgroundImage = `url('${cover}')`;
-                document.getElementById('mix-cover-img').src = cover;
+                const cover = t.cover || '';
+                const imgEl = document.getElementById('mix-cover-img');
+                if (imgEl) {
+                    if (cover && imgEl.getAttribute('data-src') !== cover) {
+                        imgEl.setAttribute('data-src', cover);
+                        imgEl.src = cover;
+                    } else if (imgEl.complete && imgEl.naturalWidth) {
+                        setAccentFromCover(imgEl);
+                    }
+                }
                 document.getElementById('mix-pill-title').textContent = t.title || '—';
                 let durStr = '';
                 if (t.duration_ms && t.duration_ms > 0) {
                     durStr = ' · ' + formatTime(Math.round(t.duration_ms / 1000));
                 }
                 document.getElementById('mix-pill-artist').textContent = (t.artist || '—') + durStr;
-            } else {
-                if (bgArt) bgArt.style.backgroundImage = '';
             }
         }
+
+        document.getElementById('mix-cover-img').addEventListener('load', function() {
+            setAccentFromCover(this);
+        });
 
         async function loadMix(autoplay = false) {
             const seeds = [];
@@ -1678,7 +1717,6 @@
             }
         }
 
-        /* Swipe full player */
         let fullTouchStartX = null;
         let fullTouchStartY = null;
         const fullPlayerEl = document.getElementById('full-player');
@@ -1703,7 +1741,6 @@
             fullTouchStartX = null;
         }, { passive: true });
 
-        /* Swipe mix */
         let mixTouchStartX = null;
         let mixTouchStartY = null;
         const mixStage = document.getElementById('mix-stage');
@@ -1727,7 +1764,6 @@
             mixTouchStartX = null;
         }, { passive: true });
 
-        /* Beat */
         function beatLoop() {
             if (isPlaying && audio.currentTime) {
                 const phase = (audio.currentTime % 0.5) / 0.5;
